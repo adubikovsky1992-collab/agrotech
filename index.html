@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
@@ -76,7 +76,7 @@
       </div>
     </section>
 
-    <!-- ===== ЗАПЧАСТИНИ ===== -->
+    <!-- ===== ЗАПЧАСТИНИ (каталог) ===== -->
     <section class="section section-alt" id="parts">
       <div class="container">
         <div class="section-head" data-reveal>
@@ -85,9 +85,40 @@
           <p class="section-sub" id="partsSub"></p>
         </div>
 
-        <div class="filter" id="partsFilter" data-reveal></div>
+        <div class="catalog-shell" id="catalogShell" data-reveal>
+          <div class="catalog-layout">
+            <aside class="catalog-side" id="catalogSide" aria-label="Категорії запчастин">
+              <button type="button" class="side-head" id="sideToggle" aria-expanded="false">
+                <span class="side-title-label">
+                  <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4 5h16v2H4zm0 6h16v2H4zm0 6h10v2H4z"/></svg>
+                  Категорії
+                </span>
+                <span class="side-current" id="sideCurrent">Усі товари</span>
+                <span class="side-caret" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>
+                </span>
+              </button>
+              <div class="cat-list" id="partsCats"></div>
+            </aside>
 
-        <div class="parts-grid" id="partsGrid"></div>
+            <div class="catalog-main">
+              <div class="promo-slider" id="partsSlider" hidden>
+                <div class="promo-track" id="sliderTrack"></div>
+                <button type="button" class="slider-arrow prev" id="sliderPrev" aria-label="Попередній банер">‹</button>
+                <button type="button" class="slider-arrow next" id="sliderNext" aria-label="Наступний банер">›</button>
+                <div class="slider-dots" id="sliderDots"></div>
+              </div>
+
+              <div class="catalog-toolbar">
+                <div class="catalog-count" id="partsCount"></div>
+                <button type="button" class="catalog-reset" id="partsReset" hidden>Показати всі</button>
+              </div>
+
+              <div class="parts-grid" id="partsGrid"></div>
+              <div class="catalog-empty" id="partsEmpty" hidden>У цій категорії поки немає товарів.</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -143,7 +174,7 @@
 
   <!-- Вміст сайту. Якщо відкрити index.html подвійним кліком (file://),
        fetch() не працює, тож script.js бере текст із window.SITE_CONTENT -->
-  <script src="content.js?v=4"></script>
-  <script src="script.js?v=4"></script>
+  <script src="content.js?v=5"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>

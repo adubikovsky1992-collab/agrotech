@@ -94,6 +94,171 @@ function toggleSection(id, hasContent) {
   });
 }
 
+/* ============ Каталог запчастин: стан і помічники ============ */
+
+const CATALOG = {
+  cat: 'all',
+  sub: '',
+  labels: {},
+  sliderIdx: 0,
+  sliderCount: 0,
+  sliderTimer: null,
+};
+
+// Українське відмінювання: 1 товар, 2 товари, 5 товарів
+function pluralUk(n, one, few, many) {
+  const n10 = n % 10;
+  const n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return one;
+  if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+  return many;
+}
+function partsLabel(n) {
+  return n + ' ' + pluralUk(n, 'товар', 'товари', 'товарів');
+}
+
+// Ліве меню категорій (іконки з адмінки, підкатегорії — через кому в полі «subs»)
+function buildCatalogCats(parts) {
+  const cats = Array.isArray(parts.categories) ? parts.categories : [];
+  const items = Array.isArray(parts.items) ? parts.items : [];
+  const count = (id, sub) => items.filter((p) => p.cat === id && (!sub || p.sub === sub)).length;
+  const labels = {};
+
+  let html = `<button type="button" class="cat-btn cat-all" data-cat="all">
+      <span class="cat-ico-all" aria-hidden="true">▦</span>
+      <span class="cat-label">Усі товари</span>
+      <span class="cat-count">${items.length}</span>
+    </button>`;
+
+  cats.forEach((cat) => {
+    labels[cat.id] = cat.label || cat.id;
+    const subs = String(cat.subs || '').split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((name) => ({ name, n: count(cat.id, name) }))
+      .filter((s) => s.n > 0);
+
+    html += `<div class="cat-group" data-group="${esc(cat.id)}">
+      <div class="cat-row">
+        <button type="button" class="cat-btn" data-cat="${esc(cat.id)}">
+          ${cat.photo ? `<img class="cat-ico" src="${esc(cat.photo)}" alt="" loading="lazy">` : '<span class="cat-ico-all" aria-hidden="true">▦</span>'}
+          <span class="cat-label">${esc(cat.label || cat.id)}</span>
+          <span class="cat-count">${count(cat.id)}</span>
+        </button>
+        ${subs.length ? `<button type="button" class="cat-arrow" data-toggle-cat="${esc(cat.id)}" aria-label="Підкатегорії: ${esc(cat.label || '')}">
+          <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M9 6l6 6-6 6z"/></svg>
+        </button>` : ''}
+      </div>
+      ${subs.length ? `<div class="cat-subs">${subs.map((s) => `
+        <button type="button" class="cat-sub" data-cat="${esc(cat.id)}" data-sub="${esc(s.name)}">
+          <span>${esc(s.name)}</span><span class="cat-count">${s.n}</span>
+        </button>`).join('')}
+      </div>` : ''}
+    </div>`;
+  });
+
+  CATALOG.labels = labels;
+  return html;
+}
+
+// Фільтр товарів за категорією / підкатегорією
+function applyCatalogFilter(cat, sub, opts) {
+  opts = opts || {};
+  cat = cat || 'all';
+  sub = sub || '';
+  const grid = document.getElementById('partsGrid');
+  if (!grid) return;
+
+  const labels = CATALOG.labels || {};
+  if (cat !== 'all' && !labels[cat]) { cat = 'all'; sub = ''; }
+  if (cat === 'all') sub = '';
+
+  let shown = 0;
+  const cards = grid.querySelectorAll('.pcard');
+  cards.forEach((card) => {
+    const ok = (cat === 'all' || card.dataset.cat === cat) && (!sub || card.dataset.sub === sub);
+    card.hidden = !ok;
+    if (ok) shown += 1;
+  });
+
+  CATALOG.cat = cat;
+  CATALOG.sub = sub;
+
+  document.querySelectorAll('#catalogShell .cat-btn').forEach((btn) => {
+    const btnSub = btn.dataset.sub || '';
+    let active;
+    if (btnSub) active = !!sub && btn.dataset.cat === cat && btnSub === sub;
+    else if (btn.classList.contains('cat-all')) active = cat === 'all';
+    else active = !sub && btn.dataset.cat === cat;
+    btn.classList.toggle('active', active);
+  });
+  document.querySelectorAll('#catalogShell .cat-sub').forEach((btn) => {
+    btn.classList.toggle('active', !!sub && btn.dataset.cat === cat && btn.dataset.sub === sub);
+  });
+  document.querySelectorAll('#catalogShell .cat-group').forEach((group) => {
+    group.classList.toggle('active', !!cat && cat !== 'all' && group.dataset.group === cat);
+    if (sub && group.dataset.group === cat) group.classList.add('open');
+  });
+  document.querySelectorAll('#catalogShell .cat-arrow').forEach((arrow) => {
+    arrow.classList.toggle('active', !!cat && cat !== 'all' && arrow.dataset.toggleCat === cat);
+  });
+
+  const current = document.getElementById('sideCurrent');
+  if (current) {
+    current.textContent = cat === 'all' ? 'Усі товари' : (labels[cat] || '') + (sub ? ' · ' + sub : '');
+  }
+
+  const total = cards.length;
+  const countEl = document.getElementById('partsCount');
+  if (countEl) {
+    countEl.textContent = (cat === 'all' && !sub)
+      ? 'Показано ' + partsLabel(total)
+      : 'Показано ' + partsLabel(shown) + ' з ' + total;
+  }
+  const reset = document.getElementById('partsReset');
+  if (reset) reset.hidden = (cat === 'all' && !sub);
+  const empty = document.getElementById('partsEmpty');
+  if (empty) empty.hidden = shown > 0;
+  grid.hidden = shown === 0 && total > 0;
+
+  if (opts.closeSide) {
+    document.getElementById('catalogSide')?.classList.remove('open');
+    document.getElementById('sideToggle')?.setAttribute('aria-expanded', 'false');
+  }
+}
+
+// Слайдер банерів
+function sliderGo(n) {
+  const track = document.getElementById('sliderTrack');
+  const slides = track ? track.querySelectorAll('.slide') : [];
+  if (!slides.length) return;
+  const count = slides.length;
+  CATALOG.sliderIdx = ((n % count) + count) % count;
+  track.style.transform = 'translateX(-' + (CATALOG.sliderIdx * 100) + '%)';
+  document.querySelectorAll('#sliderDots .slider-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === CATALOG.sliderIdx);
+  });
+}
+
+function restartSliderTimer() {
+  clearInterval(CATALOG.sliderTimer);
+  if (CATALOG.sliderCount > 1) {
+    CATALOG.sliderTimer = setInterval(() => sliderGo(CATALOG.sliderIdx + 1), 5500);
+  }
+}
+
+function initSlider() {
+  const slides = document.querySelectorAll('#sliderTrack .slide');
+  CATALOG.sliderCount = slides.length;
+  if (!slides.length) {
+    clearInterval(CATALOG.sliderTimer);
+    return;
+  }
+  if (CATALOG.sliderIdx >= slides.length) CATALOG.sliderIdx = 0;
+  sliderGo(CATALOG.sliderIdx);
+  restartSliderTimer();
+}
+
 function renderContent(c) {
   if (!c) return;
 
@@ -187,36 +352,85 @@ function renderContent(c) {
     }
   }
 
-  // --- Запчастини ---
+  // --- Запчастини (каталог) ---
   if (c.parts) {
     setText('partsTag', c.parts.tag);
     setText('partsTitle', c.parts.title);
     setText('partsSub', c.parts.subtitle);
 
-    if (Array.isArray(c.parts.categories) && c.parts.categories.length) {
-      const filter = document.getElementById('partsFilter');
-      if (filter) {
-        filter.innerHTML = c.parts.categories
-          .map((cat, i) => `<button class="filter-btn${i === 0 ? ' active' : ''}" data-filter="${cat.id}">${cat.label}</button>`)
-          .join('');
+    const catsBox = document.getElementById('partsCats');
+    if (catsBox) catsBox.innerHTML = buildCatalogCats(c.parts);
+
+    // --- Банери-слайдер ---
+    const banners = Array.isArray(c.parts.banners) ? c.parts.banners : [];
+    const slider = document.getElementById('partsSlider');
+    const track = document.getElementById('sliderTrack');
+    const dots = document.getElementById('sliderDots');
+    const prevBtn = document.getElementById('sliderPrev');
+    const nextBtn = document.getElementById('sliderNext');
+
+    if (slider && track && dots) {
+      if (banners.length) {
+        slider.hidden = false;
+        track.innerHTML = banners.map((b) => {
+          const cat = b.cat || '';
+          // порожній cat — банер просто веде до каталогу
+          const text = (b.label || b.brand)
+            ? `<div class="slide-text">${b.label ? `<span>${esc(b.label)}</span>` : ''}${b.brand ? `<b>${esc(b.brand)}</b>` : ''}</div>`
+            : '';
+          return `<a class="slide" href="#parts" data-cat="${esc(cat)}" data-sub="${esc(b.sub || '')}">
+            ${b.photo ? `<img src="${esc(b.photo)}" alt="${esc(((b.label || '') + ' ' + (b.brand || '')).trim())}" loading="lazy">` : ''}
+            <div class="slide-overlay">
+              ${text}
+              ${b.btn ? `<span class="slide-btn">${esc(b.btn)} <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M5 11h11.2l-4.6-4.6L13 5l7 7-7 7-1.4-1.4 4.6-4.6H5z"/></svg></span>` : ''}
+            </div>
+          </a>`;
+        }).join('');
+        dots.innerHTML = banners.length > 1
+          ? banners.map((_, i) => `<button type="button" class="slider-dot${i === 0 ? ' active' : ''}" data-slide="${i}" aria-label="Банер ${i + 1}"></button>`).join('')
+          : '';
+        if (prevBtn) prevBtn.hidden = banners.length <= 1;
+        if (nextBtn) nextBtn.hidden = banners.length <= 1;
+      } else {
+        slider.hidden = true;
+        track.innerHTML = '';
+        dots.innerHTML = '';
       }
+    }
+    CATALOG.sliderIdx = 0;
+
+    // --- Сітка товарів ---
+    const items = Array.isArray(c.parts.items) ? c.parts.items : [];
+    const catById = {};
+    (Array.isArray(c.parts.categories) ? c.parts.categories : []).forEach((cat) => { catById[cat.id] = cat; });
+    const orderHref = (c.site && c.site.phoneHref) ? 'tel:' + esc(c.site.phoneHref) : '#contacts';
+
+    const grid = document.getElementById('partsGrid');
+    if (grid) {
+      grid.innerHTML = items.map((p) => {
+        const cat = catById[p.cat] || {};
+        const stockCls = p.stock === 'in' ? 'in' : (p.stock === 'order' ? 'order' : '');
+        const stockText = (p.stock !== 'none' && String(p.stockText || '').trim()) ? String(p.stockText).trim() : '';
+        const photo = p.photo
+          ? `<img src="${esc(p.photo)}" alt="${esc(p.title || '')}" loading="lazy">`
+          : `<span class="pcard-noimg">${cat.photo ? `<img src="${esc(cat.photo)}" alt="">` : '🔧'}</span>`;
+        return `<article class="pcard" data-cat="${esc(p.cat || '')}" data-sub="${esc(p.sub || '')}">
+          <div class="pcard-img">${photo}</div>
+          <div class="pcard-body">
+            ${stockText ? `<div class="pcard-stock ${stockCls}">${esc(stockText)}</div>` : ''}
+            <h3 class="pcard-name" title="${esc(p.title || '')}">${esc(p.title || '')}</h3>
+            ${p.sku ? `<div class="pcard-sku">Артикул: ${esc(p.sku)}</div>` : ''}
+            <div class="pcard-foot">
+              <div class="pcard-price">${esc(p.price || '')}</div>
+              <a class="pcard-order" href="${orderHref}">${esc(p.order || 'Замовити')}</a>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
     }
 
-    if (Array.isArray(c.parts.items) && c.parts.items.length) {
-      const grid = document.getElementById('partsGrid');
-      if (grid) {
-        grid.innerHTML = c.parts.items
-          .map((p) => `
-          <article class="part" data-cat="${p.cat || 'all'}" data-reveal>
-            ${photoBox(p.photo, p.title, 'part-photo')}
-            <div class="part-top"><span class="part-tag">${p.tag || ''}</span><span class="stock ${p.stock === 'order' ? 'order' : 'in'}">${p.stockText || ''}</span></div>
-            <h3 class="part-title">${p.title || ''}</h3>
-            <p class="part-text">${p.text || ''}</p>
-            <div class="part-bottom"><span class="part-price">${p.price || ''}</span><a href="#contacts" class="btn btn-sm">${p.order || 'Замовити'}</a></div>
-          </article>`)
-          .join('');
-      }
-    }
+    applyCatalogFilter(CATALOG.cat, CATALOG.sub);
+    initSlider();
   }
 
   // --- Відгуки ---
@@ -385,29 +599,86 @@ function init() {
   // --- Лічильники в hero (логіка у syncCounters вище) ---
   syncCounters();
 
-  // --- Фільтр каталогу запчастин ---
-  function bindFilter() {
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    const parts = document.querySelectorAll('.part');
+  // --- Каталог: категорії, слайдер, фільтр (делегування — живе після перемальовування) ---
+  const catalogShell = document.getElementById('catalogShell');
+  const catalogSide = document.getElementById('catalogSide');
+  const sideToggle = document.getElementById('sideToggle');
 
-    filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        filterBtns.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
+  sideToggle?.addEventListener('click', () => {
+    const open = catalogSide.classList.toggle('open');
+    sideToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
 
-        const cat = btn.dataset.filter;
-        parts.forEach((part) => {
-          const show = cat === 'all' || part.dataset.cat === cat;
-          part.classList.toggle('hidden', !show);
-          if (show) {
-            part.classList.remove('visible');
-            requestAnimationFrame(() => part.classList.add('visible'));
-          }
+  catalogShell?.addEventListener('click', (e) => {
+    const toggle = e.target.closest('.cat-arrow');
+    if (toggle) {
+      e.preventDefault();
+      const group = toggle.closest('.cat-group');
+      if (group) {
+        const willOpen = !group.classList.contains('open');
+        document.querySelectorAll('#catalogShell .cat-group.open').forEach((g) => {
+          if (g !== group) g.classList.remove('open');
         });
-      });
-    });
-  }
-  bindFilter();
+        group.classList.toggle('open', willOpen);
+      }
+      return;
+    }
+
+    const resetBtn = e.target.closest('#partsReset');
+    if (resetBtn) {
+      applyCatalogFilter('all', '', { closeSide: true });
+      return;
+    }
+
+    const subBtn = e.target.closest('.cat-sub');
+    if (subBtn) {
+      applyCatalogFilter(subBtn.dataset.cat, subBtn.dataset.sub, { closeSide: true });
+      return;
+    }
+
+    const catBtn = e.target.closest('.cat-btn');
+    if (catBtn) {
+      applyCatalogFilter(catBtn.dataset.cat || 'all', '', { closeSide: true });
+      return;
+    }
+
+    const slide = e.target.closest('.slide');
+    if (slide) {
+      e.preventDefault();
+      const cat = slide.dataset.cat || '';
+      if (cat) {
+        applyCatalogFilter(cat, slide.dataset.sub || '', { closeSide: true });
+        document.getElementById('catalogShell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+
+    const dot = e.target.closest('.slider-dot');
+    if (dot) {
+      sliderGo(Number(dot.dataset.slide) || 0);
+      return;
+    }
+
+    if (e.target.closest('#sliderPrev')) { sliderGo(CATALOG.sliderIdx - 1); return; }
+    if (e.target.closest('#sliderNext')) { sliderGo(CATALOG.sliderIdx + 1); return; }
+  });
+
+  // Пауза автопрокрутки, поки курсор над слайдером
+  const sliderEl = document.getElementById('partsSlider');
+  sliderEl?.addEventListener('mouseenter', () => clearInterval(CATALOG.sliderTimer));
+  sliderEl?.addEventListener('mouseleave', restartSliderTimer);
+
+  // Свайп на телефоні
+  let touchX = null;
+  sliderEl?.addEventListener('touchstart', (e) => {
+    touchX = e.touches[0] ? e.touches[0].clientX : null;
+  }, { passive: true });
+  sliderEl?.addEventListener('touchend', (e) => {
+    if (touchX == null) return;
+    const dx = (e.changedTouches[0] ? e.changedTouches[0].clientX : touchX) - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 40) sliderGo(CATALOG.sliderIdx + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 
   // --- Підсвітка активного пункту меню ---
   const sections = document.querySelectorAll('section[id]');
