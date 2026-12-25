@@ -140,8 +140,6 @@ function renderContent(c) {
         .join('');
     }
   }
-  setText('headerCta', c.headerCta);
-
   // --- Hero ---
   if (c.hero) {
     setText('heroBadge', c.hero.badge);
@@ -149,7 +147,6 @@ function renderContent(c) {
     setText('heroTitleAccent', c.hero.titleAccent);
     setText('heroTitleAfter', c.hero.titleAfter);
     setText('heroSub', c.hero.subtitle);
-    setText('heroCta1', c.hero.ctaPrimary);
     setText('heroCta2', c.hero.ctaSecondary);
 
     if (Array.isArray(c.hero.stats) && c.hero.stats.length) {
@@ -166,15 +163,6 @@ function renderContent(c) {
           .join('');
         syncCounters();
       }
-    }
-
-    if (Array.isArray(c.hero.cards) && c.hero.cards.length) {
-      c.hero.cards.slice(0, 1).forEach((card, i) => {
-        const n = i + 1;
-        setText(`heroCard${n}Icon`, card.icon);
-        setText(`heroCard${n}Title`, card.title);
-        setText(`heroCard${n}Text`, card.text);
-      });
     }
   }
 
