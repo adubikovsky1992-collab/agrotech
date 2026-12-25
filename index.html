@@ -101,18 +101,6 @@
 
           <ul class="feature-list" id="aboutFeatures"></ul>
         </div>
-
-        <div class="about-side" data-reveal>
-          <div class="promo">
-            <h3 id="promoTitle">Терміновий ремонт у сезон</h3>
-            <p id="promoText">У період посівної та жнив приймаємо заявки поза чергою. Машина в полі не повинна чекати.</p>
-            <a href="#contacts" class="btn btn-light" id="promoBtn">Залишити заявку</a>
-          </div>
-          <div class="about-note">
-            <strong id="noteTitle">Марки, з якими працюємо:</strong>
-            <p id="noteText"></p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -129,13 +117,12 @@
       </div>
     </section>
 
-    <!-- ===== КОНТАКТИ / ЗАЯВКА ===== -->
+    <!-- ===== КОНТАКТИ ===== -->
     <section class="section" id="contacts">
       <div class="container contact-grid">
         <div class="contact-info" data-reveal>
           <span class="section-tag" id="contactsTag">Контакти</span>
-          <h2 class="section-title" id="contactsTitle">Залиште заявку</h2>
-          <p class="section-sub" id="contactsSub">Опишіть поломку чи потрібну запчастину — ми зв'яжемося з вами.</p>
+          <h2 class="section-title" id="contactsTitle">Наші контакти</h2>
 
           <ul class="contact-list">
             <li><span class="contact-ico">📞</span><div><strong id="cPhone"></strong><span id="cHours"></span></div></li>
@@ -143,37 +130,6 @@
             <li><span class="contact-ico">📍</span><div><strong id="cAddress"></strong><span id="cAddressNote">Склад і майстерня</span></div></li>
           </ul>
         </div>
-
-        <form class="form" id="orderForm" novalidate data-reveal>
-          <div class="form-row">
-            <label class="field">
-              <span id="lblName">Ваше ім'я</span>
-              <input type="text" name="name" id="fName" placeholder="Іван" required>
-            </label>
-            <label class="field">
-              <span id="lblPhone">Телефон</span>
-              <input type="tel" name="phone" id="fPhone" placeholder="+380 (__) ___-__-__" required>
-            </label>
-          </div>
-          <label class="field">
-            <span id="lblType">Що потрібно</span>
-            <select name="type" id="fType">
-              <option>Ремонт техніки</option>
-              <option>Запчастини</option>
-              <option>Діагностика</option>
-              <option>Інше</option>
-            </select>
-          </label>
-          <label class="field">
-            <span id="lblMsg">Опишіть завдання</span>
-            <textarea name="message" id="fMsg" rows="4" placeholder="Наприклад: на МТЗ-82 тече гідроциліндри навіски, потрібен ремонт"></textarea>
-          </label>
-          <button type="submit" class="btn btn-primary btn-lg btn-block" id="formSubmit">Надіслати заявку</button>
-          <p class="form-note" id="formNote">Натискаючи кнопку, ви погоджуєтесь з політикою обробки даних.</p>
-          <div class="form-success" id="formSuccess" hidden>
-            ✅ Заявку прийнято! Ми зв'яжемося з вами найближчим часом.
-          </div>
-        </form>
       </div>
     </section>
   </main>

@@ -226,11 +226,6 @@ function renderContent(c) {
     setText('aboutTag', c.about.tag);
     setText('aboutTitle', c.about.title);
     setText('aboutSub', c.about.subtitle);
-    setText('promoTitle', c.about.promoTitle);
-    setText('promoText', c.about.promoText);
-    setText('promoBtn', c.about.promoBtn);
-    setText('noteTitle', c.about.noteTitle);
-    setText('noteText', c.about.noteText);
 
     if (Array.isArray(c.about.features) && c.about.features.length) {
       const list = document.getElementById('aboutFeatures');
@@ -263,37 +258,10 @@ function renderContent(c) {
     }
   }
 
-  // --- Форма заявки ---
+  // --- Контакти ---
   if (c.contacts) {
     setText('contactsTag', c.contacts.tag);
     setText('contactsTitle', c.contacts.title);
-    setText('contactsSub', c.contacts.subtitle);
-
-    const f = c.contacts.form;
-    if (f) {
-      setText('lblName', f.nameLabel);
-      setText('lblPhone', f.phoneLabel);
-      setText('lblType', f.typeLabel);
-      setText('lblMsg', f.msgLabel);
-      setText('formNote', f.note);
-      setText('formSubmit', f.submit);
-      setText('formSuccess', f.success);
-
-      const submitEl = document.getElementById('formSubmit');
-      if (submitEl && f.submitDone) submitEl.dataset.done = f.submitDone;
-
-      const nameEl = document.getElementById('fName');
-      const phoneEl = document.getElementById('fPhone');
-      const msgEl = document.getElementById('fMsg');
-      if (nameEl && f.namePlaceholder) nameEl.placeholder = f.namePlaceholder;
-      if (phoneEl && f.phonePlaceholder) phoneEl.placeholder = f.phonePlaceholder;
-      if (msgEl && f.msgPlaceholder) msgEl.placeholder = f.msgPlaceholder;
-
-      const select = document.getElementById('fType');
-      if (select && Array.isArray(f.typeOptions) && f.typeOptions.length) {
-        select.innerHTML = f.typeOptions.map((o) => `<option>${o}</option>`).join('');
-      }
-    }
   }
 
   // --- Футер ---
@@ -308,6 +276,13 @@ function renderContent(c) {
   toggleSection('services', c.services && Array.isArray(c.services.items) && c.services.items.length > 0);
   toggleSection('parts',    c.parts    && Array.isArray(c.parts.items)    && c.parts.items.length > 0);
   toggleSection('reviews',  c.reviews  && Array.isArray(c.reviews.items)  && c.reviews.items.length > 0);
+  toggleSection('about',    c.about    && (
+    String(c.about.subtitle || '').trim().length > 0 ||
+    (Array.isArray(c.about.features) && c.about.features.length > 0)
+  ));
+  const siteInfo = c.site || {};
+  toggleSection('contacts', [siteInfo.phone, siteInfo.email, siteInfo.address]
+    .some((v) => String(v || '').trim().length > 0));
 }
 
 let LAST_RENDERED = '';
@@ -447,59 +422,6 @@ function init() {
     });
   }
   bindFilter();
-
-  // --- Маска та відправка форми заявки ---
-  const phoneInput = document.getElementById('fPhone');
-  const form = document.getElementById('orderForm');
-  const success = document.getElementById('formSuccess');
-  const nameInput = document.getElementById('fName');
-  const submitBtn = document.getElementById('formSubmit');
-
-  const submitText = submitBtn?.textContent || 'Надіслати заявку';
-
-  // Маска українського формату: +380 (XX) XXX-XX-XX
-  phoneInput?.addEventListener('input', () => {
-    let digits = phoneInput.value.replace(/\D/g, '');
-
-    if (digits.startsWith('380')) digits = digits.slice(3);
-    else if (digits.startsWith('80')) digits = digits.slice(2);
-    else if (digits.startsWith('0')) digits = digits.slice(1);
-
-    digits = digits.slice(0, 9);
-
-    let out = '+380';
-    if (digits.length > 0) out += ' (' + digits.slice(0, 2);
-    if (digits.length >= 2) out += ')';
-    if (digits.length > 2) out += ' ' + digits.slice(2, 5);
-    if (digits.length > 5) out += '-' + digits.slice(5, 7);
-    if (digits.length > 7) out += '-' + digits.slice(7, 9);
-
-    phoneInput.value = out;
-  });
-
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-
-    let valid = true;
-    [nameInput, phoneInput].forEach((input) => {
-      const isFilled = input === phoneInput
-        ? input.value.replace(/\D/g, '').length >= 12
-        : input.value.trim().length > 1;
-      input.parentElement.classList.toggle('error', !isFilled);
-      if (!isFilled) valid = false;
-    });
-
-    if (!valid) return;
-
-    success.hidden = false;
-    submitBtn.textContent = submitBtn.dataset.done || 'Заявку надіслано';
-    form.reset();
-
-    setTimeout(() => {
-      success.hidden = true;
-      submitBtn.textContent = submitText;
-    }, 6000);
-  });
 
   // --- Підсвітка активного пункту меню ---
   const sections = document.querySelectorAll('section[id]');

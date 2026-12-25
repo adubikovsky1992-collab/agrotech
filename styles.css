@@ -387,7 +387,8 @@ input, select, textarea { font-family: inherit; }
 .part-price { font-family: "Poppins", sans-serif; font-size: 17px; font-weight: 700; color: var(--text-1); }
 
 /* ============ О нас ============ */
-.about-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 56px; align-items: start; }
+.about-grid { display: grid; grid-template-columns: 1fr; }
+.about-content { max-width: 780px; }
 .about-content .section-title { text-align: left; }
 .about-content .section-sub { margin-bottom: 28px; }
 
@@ -405,25 +406,6 @@ input, select, textarea { font-family: inherit; }
 }
 .feature strong { display: block; font-size: 15.5px; color: var(--text-1); }
 .feature p { margin: 3px 0 0; font-size: 14px; color: var(--text-3); }
-
-.promo {
-  padding: 28px;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--brand), var(--brand-secondary));
-  color: #fff;
-}
-.promo h3 { margin: 0 0 10px; color: #fff; font-size: 21px; }
-.promo p { font-size: 14.5px; opacity: .92; }
-
-.about-note {
-  margin-top: 20px;
-  padding: 22px;
-  border: 1px solid var(--line-1);
-  border-radius: var(--radius-lg);
-  background: var(--layer-2);
-}
-.about-note strong { font-size: 14.5px; color: var(--text-1); }
-.about-note p { margin: 8px 0 0; font-size: 14px; color: var(--text-3); }
 
 /* ============ Отзывы ============ */
 .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -452,8 +434,9 @@ input, select, textarea { font-family: inherit; }
 .review-author strong { display: block; font-size: 14.5px; color: var(--text-1); }
 .review-author span { font-size: 13px; color: var(--text-4); }
 
-/* ============ Контакты и форма ============ */
-.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+/* ============ Контакты ============ */
+.contact-grid { display: grid; grid-template-columns: 1fr; }
+.contact-info { max-width: 560px; }
 .contact-info .section-title { text-align: left; }
 
 .contact-list { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 18px; }
@@ -470,47 +453,6 @@ input, select, textarea { font-family: inherit; }
 }
 .contact-list strong { display: block; font-size: 15.5px; color: var(--text-1); }
 .contact-list span { font-size: 13.5px; color: var(--text-4); }
-
-.form {
-  padding: 28px;
-  border: 1px solid var(--line-1);
-  border-radius: var(--radius-lg);
-  background: var(--layer-2);
-  box-shadow: var(--shadow-float);
-}
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.field { display: block; margin-bottom: 14px; }
-.field > span { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--text-3); }
-.field input, .field select, .field textarea {
-  width: 100%;
-  padding: 11px 13px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-md);
-  background: var(--bg);
-  color: var(--text-1);
-  font-size: 14.5px;
-  outline: none;
-  transition: border-color .15s, box-shadow .15s;
-  resize: vertical;
-}
-.field input::placeholder, .field textarea::placeholder { color: var(--text-4); }
-.field input:focus, .field select:focus, .field textarea:focus {
-  border-color: var(--brand-secondary);
-  box-shadow: 0 0 0 3px var(--focus);
-}
-.field.error input { border-color: #ef4444; }
-
-.form-note { margin: 12px 0 0; font-size: 11.5px; color: var(--text-4); text-align: center; }
-
-.form-success {
-  margin-top: 14px;
-  padding: 13px 16px;
-  border-radius: var(--radius-md);
-  background: rgba(22, 163, 74, .1);
-  color: #16a34a;
-  font-size: 14px;
-  font-weight: 600;
-}
 
 /* ============ Футер ============ */
 .footer { border-top: 1px solid var(--line-1); padding: 28px 0; background: var(--bg-2); }
@@ -599,13 +541,9 @@ input, select, textarea { font-family: inherit; }
 @media (max-width: 600px) {
   .cards-grid, .parts-grid { grid-template-columns: 1fr; }
   .hero-title { font-size: 31px; }
-  .form-row { grid-template-columns: 1fr; gap: 0; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
   .footer-links { margin-left: 0; }
   .header-phone { display: none; }
-
-  /* Поля 16px — інакше iOS зумить сторінку при фокусі */
-  .field input, .field select, .field textarea { font-size: 16px; }
 
   /* Зручні цілі під палець */
   .btn { min-height: 44px; }
@@ -619,7 +557,6 @@ input, select, textarea { font-family: inherit; }
   .review { padding: 18px; }
   .hero-stats { gap: 16px 24px; }
   .section { padding: 48px 0; }
-  .form-card { padding: 20px; }
 }
 
 @media (max-width: 380px) {
