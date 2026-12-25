@@ -114,9 +114,7 @@ function renderContent(c) {
     setText('cPhone', c.site.phone);
     setText('cHours', c.site.hours);
     setText('cEmail', c.site.email);
-    setText('cEmailNote', c.site.emailNote);
     setText('cAddress', c.site.address);
-    setText('cAddressNote', c.site.addressNote);
     setText('footerCopy', c.site.copyright);
 
     // Порожні контакти не показуємо — щоб не було пустих рядків з іконками
@@ -221,22 +219,6 @@ function renderContent(c) {
     }
   }
 
-  // --- Про нас ---
-  if (c.about) {
-    setText('aboutTag', c.about.tag);
-    setText('aboutTitle', c.about.title);
-    setText('aboutSub', c.about.subtitle);
-
-    if (Array.isArray(c.about.features) && c.about.features.length) {
-      const list = document.getElementById('aboutFeatures');
-      if (list) {
-        list.innerHTML = c.about.features
-          .map((f) => `<li class="feature"><span class="feature-ico">${f.icon || '✅'}</span><div><strong>${f.title || ''}</strong><p>${f.text || ''}</p></div></li>`)
-          .join('');
-      }
-    }
-  }
-
   // --- Відгуки ---
   if (c.reviews) {
     setText('reviewsTag', c.reviews.tag);
@@ -276,13 +258,17 @@ function renderContent(c) {
   toggleSection('services', c.services && Array.isArray(c.services.items) && c.services.items.length > 0);
   toggleSection('parts',    c.parts    && Array.isArray(c.parts.items)    && c.parts.items.length > 0);
   toggleSection('reviews',  c.reviews  && Array.isArray(c.reviews.items)  && c.reviews.items.length > 0);
-  toggleSection('about',    c.about    && (
-    String(c.about.subtitle || '').trim().length > 0 ||
-    (Array.isArray(c.about.features) && c.about.features.length > 0)
-  ));
   const siteInfo = c.site || {};
   toggleSection('contacts', [siteInfo.phone, siteInfo.email, siteInfo.address]
     .some((v) => String(v || '').trim().length > 0));
+
+  // Якщо в меню немає жодного видимого пункту — ховаємо кнопку меню
+  const burgerBtn = document.getElementById('burger');
+  const navBox = document.getElementById('nav');
+  if (burgerBtn && navBox) {
+    const anyVisible = Array.from(navBox.querySelectorAll('.nav-link')).some((a) => !a.hidden);
+    burgerBtn.hidden = !anyVisible;
+  }
 }
 
 let LAST_RENDERED = '';

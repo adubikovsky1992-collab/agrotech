@@ -386,27 +386,6 @@ input, select, textarea { font-family: inherit; }
 .part-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
 .part-price { font-family: "Poppins", sans-serif; font-size: 17px; font-weight: 700; color: var(--text-1); }
 
-/* ============ О нас ============ */
-.about-grid { display: grid; grid-template-columns: 1fr; }
-.about-content { max-width: 780px; }
-.about-content .section-title { text-align: left; }
-.about-content .section-sub { margin-bottom: 28px; }
-
-.feature-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-.feature { display: flex; gap: 14px; }
-.feature-ico {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: var(--brand-bg);
-  font-size: 18px;
-}
-.feature strong { display: block; font-size: 15.5px; color: var(--text-1); }
-.feature p { margin: 3px 0 0; font-size: 14px; color: var(--text-3); }
-
 /* ============ Отзывы ============ */
 .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .review {
@@ -500,8 +479,7 @@ input, select, textarea { font-family: inherit; }
 [hidden] { display: none !important; }
 .is-empty { display: none !important; }
 .hero-stats:empty,
-.filter:empty,
-.feature-list:empty { display: none; }
+.filter:empty { display: none; }
 
 /* ============ Адаптив ============ */
 @media (max-width: 1024px) {
@@ -531,7 +509,7 @@ input, select, textarea { font-family: inherit; }
   .nav-link { padding: 12px; font-size: 16px; }
   .burger { display: inline-flex; }
 
-  .hero-grid, .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 36px; }
+  .hero-grid, .contact-grid { grid-template-columns: 1fr; gap: 36px; }
   .reviews-grid { grid-template-columns: 1fr; }
   .section-title { font-size: 28px; }
   .section { padding: 56px 0; }

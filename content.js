@@ -5,13 +5,11 @@ window.SITE_CONTENT = {
     "title": "АгроТех — ремонт тракторів і запчастини",
     "description": "Ремонт тракторів і запчастин. Діагностика, ремонт двигунів, гідравліки та трансмісії.",
     "phone": "",
-    "phoneHref": "06812345",
-    "email": "бла бла бла",
     "address": "",
-    "hours": "с 5-00 до 5-00",
-    "emailNote": "Пошта для кошторисів і рахунків",
-    "addressNote": "Склад і майстерня",
-    "copyright": "© 2026 «АгроТех». Усі права захищені."
+    "copyright": "© 2026 «АгроТех». Усі права захищені.",
+    "email": "",
+    "hours": "",
+    "phoneHref": ""
   },
   "nav": [
     {
@@ -21,10 +19,6 @@ window.SITE_CONTENT = {
     {
       "label": "Запчастини",
       "href": "#parts"
-    },
-    {
-      "label": "Про нас",
-      "href": "#about"
     },
     {
       "label": "Відгуки",
@@ -56,12 +50,6 @@ window.SITE_CONTENT = {
     "subtitle": "",
     "categories": [],
     "items": []
-  },
-  "about": {
-    "tag": "Про нас",
-    "title": "Про нас",
-    "subtitle": "",
-    "features": []
   },
   "reviews": {
     "tag": "Відгуки",
