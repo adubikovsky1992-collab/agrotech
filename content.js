@@ -29,15 +29,6 @@ window.SITE_CONTENT = {
       "href": "#contacts"
     }
   ],
-  "hero": {
-    "badge": "◆ Сервіс тракторної техніки",
-    "titleBefore": "Ремонт тракторів",
-    "titleAccent": "і запчастин",
-    "titleAfter": "— швидко та з гарантією",
-    "subtitle": "Діагностика, ремонт двигунів, гідравліки та трансмісії.",
-    "ctaSecondary": "Каталог запчастин",
-    "stats": []
-  },
   "services": {
     "tag": "Послуги",
     "title": "Що ми ремонтуємо",

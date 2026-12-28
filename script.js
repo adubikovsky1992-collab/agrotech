@@ -20,66 +20,6 @@ const photoBox = (url, title, cls) => {
   return `<div class="${cls}"><img src="${esc(url)}" alt="${esc(title || '')}"></div>`;
 };
 
-/* --- Лічильники в hero: стійкі до перемальовування контенту --- */
-let COUNTERS_DONE = false;       // анімація вже відбулась
-let COUNTERS_OBSERVED = false;   // observer уже підключено
-
-const counterFinalText = (el) => {
-  const t = parseInt(el.dataset.count, 10) || 0;
-  return t.toLocaleString('uk-UA') + (t >= 90 ? '+' : '');
-};
-
-function animateCounters() {
-  document.querySelectorAll('[data-count]').forEach((el) => {
-    const target = parseInt(el.dataset.count, 10) || 0;
-    const duration = 1200;
-    const start = performance.now();
-
-    const step = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const value = Math.round(target * eased);
-      el.textContent = value.toLocaleString('uk-UA') + (target >= 90 && progress === 1 ? '+' : '');
-      if (progress < 1) requestAnimationFrame(step);
-    };
-
-    requestAnimationFrame(step);
-  });
-  COUNTERS_DONE = true;
-}
-
-function syncCounters() {
-  const counters = document.querySelectorAll('[data-count]');
-  if (!counters.length) return;
-
-  // Після перемальовування сторінки — одразу показуємо фінальні числа,
-  // щоб не було «0 років на ринку»
-  if (COUNTERS_DONE) {
-    counters.forEach((el) => { el.textContent = counterFinalText(el); });
-    return;
-  }
-
-  if (COUNTERS_OBSERVED) return;      // уже чекаємо, коли блок з'явиться в екрані
-  COUNTERS_OBSERVED = true;
-
-  const box = counters[0].closest('.hero-stats') || counters[0];
-
-  if (!('IntersectionObserver' in window)) {
-    counters.forEach((el) => { el.textContent = counterFinalText(el); });
-    COUNTERS_DONE = true;
-    return;
-  }
-
-  const io = new IntersectionObserver((entries) => {
-    if (entries.some((e) => e.isIntersecting) && !COUNTERS_DONE) {
-      animateCounters();
-      io.disconnect();
-    }
-  }, { threshold: 0.25 });
-
-  io.observe(box);
-}
-
 /* ============ 1. Завантаження та рендер контенту ============ */
 
 // Секцію без вмісту ховаємо — щоб на сайті не було пустих блоків.
@@ -90,7 +30,7 @@ function toggleSection(id, hasContent) {
   if (el) el.classList.toggle('is-empty', !hasContent);
 
   document.querySelectorAll('a[href="#' + id + '"]').forEach(function (link) {
-    if (link.closest('header, footer, .hero')) link.hidden = !hasContent;
+    if (link.closest('header, footer')) link.hidden = !hasContent;
   });
 }
 
@@ -303,32 +243,6 @@ function renderContent(c) {
         .join('');
     }
   }
-  // --- Hero ---
-  if (c.hero) {
-    setText('heroBadge', c.hero.badge);
-    setText('heroTitleBefore', c.hero.titleBefore);
-    setText('heroTitleAccent', c.hero.titleAccent);
-    setText('heroTitleAfter', c.hero.titleAfter);
-    setText('heroSub', c.hero.subtitle);
-    setText('heroCta2', c.hero.ctaSecondary);
-
-    if (Array.isArray(c.hero.stats) && c.hero.stats.length) {
-      const box = document.getElementById('heroStats');
-      if (box) {
-        box.innerHTML = c.hero.stats
-          .map((s) => {
-            const n = Number(s.num) || 0;
-            // одразу показуємо реальне число, а не 0 —
-            // навіть якщо анімація не запуститься
-            const shown = n.toLocaleString('uk-UA') + (n >= 90 ? '+' : '');
-            return `<div class="stat"><span class="stat-num" data-count="${n}">${shown}</span><span class="stat-label">${s.label}</span></div>`;
-          })
-          .join('');
-        syncCounters();
-      }
-    }
-  }
-
   // --- Послуги ---
   if (c.services) {
     setText('servicesTag', c.services.tag);
@@ -557,10 +471,7 @@ function init() {
     revealItems.forEach((el) => el.classList.add('visible'));
   }
 
-  // --- Лічильники в hero (логіка у syncCounters вище) ---
-  syncCounters();
-
-  // --- Каталог: категорії, слайдер, фільтр (делегування — живе після перемальовування) ---
+  // --- Каталог: категорії, фільтр (делегування — живе після перемальовування) ---
   const catalogShell = document.getElementById('catalogShell');
   const catalogSide = document.getElementById('catalogSide');
   const sideToggle = document.getElementById('sideToggle');
