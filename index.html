@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
@@ -82,6 +82,11 @@
 
             <div class="catalog-main">
               <div class="catalog-toolbar">
+                <label class="catalog-search" for="partsSearch">
+                  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.32l5.39 5.39 1.42-1.42-5.39-5.39A8 8 0 0 0 10 2m0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12"/></svg>
+                  <input type="search" id="partsSearch" placeholder="Пошук: назва або артикул" autocomplete="off" enterkeyhint="search">
+                  <button type="button" class="search-clear" id="searchClear" hidden aria-label="Очистити пошук">✕</button>
+                </label>
                 <div class="catalog-count" id="partsCount"></div>
                 <button type="button" class="catalog-reset" id="partsReset" hidden>Показати всі</button>
               </div>
@@ -146,7 +151,7 @@
 
   <!-- Вміст сайту. Якщо відкрити index.html подвійним кліком (file://),
        fetch() не працює, тож script.js бере текст із window.SITE_CONTENT -->
-  <script src="content.js?v=6"></script>
-  <script src="script.js?v=6"></script>
+  <script src="content.js?v=7"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>

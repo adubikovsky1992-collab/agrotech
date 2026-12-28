@@ -408,11 +408,64 @@ input, select, textarea { font-family: inherit; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
   min-height: 30px;
   margin: 0 2px 12px;
 }
-.catalog-count { font-size: 13px; font-weight: 600; color: var(--text-3); }
+.catalog-count { font-size: 13px; font-weight: 600; color: var(--text-3); margin-left: auto; }
+
+/* --- Пошук по каталогу --- */
+.catalog-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+  max-width: 420px;
+  min-width: 0;
+  padding: 0 12px;
+  height: 40px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--layer-2);
+  color: var(--text-3);
+  transition: border-color .15s, box-shadow .15s;
+}
+.catalog-search:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-bg);
+  color: var(--brand);
+}
+.catalog-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-1);
+  padding: 0;
+}
+.catalog-search input::placeholder { color: var(--text-4); }
+.catalog-search input::-webkit-search-cancel-button { display: none; }
+.search-clear {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--line-2);
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.search-clear:hover { background: var(--brand-bg); color: var(--brand); }
 .catalog-reset {
   padding: 6px 12px;
   border: 1px solid var(--line-2);
@@ -728,6 +781,7 @@ input, select, textarea { font-family: inherit; }
 @media (max-width: 720px) {
   .parts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .catalog-toolbar { margin-bottom: 10px; }
+  .catalog-search { max-width: none; flex-basis: 100%; order: -1; }
   .pcard-img { padding: 7px; }
   .pcard-body { padding: 9px 9px 10px; gap: 4px; }
   .pcard-name { font-size: 12.5px; }
@@ -745,6 +799,8 @@ input, select, textarea { font-family: inherit; }
   /* Зручні цілі під палець */
   .btn { min-height: 44px; }
   .nav-link { padding: 14px 12px; }
+  .catalog-search { height: 44px; }
+  .search-clear { width: 26px; height: 26px; font-size: 13px; }
 
   /* Трохи менше повітря, більше місця під текст */
   .container { width: min(1160px, 100% - 32px); }

@@ -39,6 +39,7 @@ function toggleSection(id, hasContent) {
 const CATALOG = {
   cat: 'all',
   sub: '',
+  q: '',
   labels: {},
   sliderIdx: 0,
   sliderCount: 0,
@@ -113,10 +114,16 @@ function applyCatalogFilter(cat, sub, opts) {
   if (cat !== 'all' && !labels[cat]) { cat = 'all'; sub = ''; }
   if (cat === 'all') sub = '';
 
+  // Пошуковий запит: кілька слів через пробіл — усі мають збігатися
+  const words = String(CATALOG.q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+
   let shown = 0;
   const cards = grid.querySelectorAll('.pcard');
   cards.forEach((card) => {
-    const ok = (cat === 'all' || card.dataset.cat === cat) && (!sub || card.dataset.sub === sub);
+    const okCat = (cat === 'all' || card.dataset.cat === cat) && (!sub || card.dataset.sub === sub);
+    const hay = card.dataset.search || '';
+    const okSearch = !words.length || words.every((w) => hay.indexOf(w) !== -1);
+    const ok = okCat && okSearch;
     card.hidden = !ok;
     if (ok) shown += 1;
   });
@@ -149,16 +156,22 @@ function applyCatalogFilter(cat, sub, opts) {
   }
 
   const total = cards.length;
+  const hasQuery = words.length > 0;
   const countEl = document.getElementById('partsCount');
   if (countEl) {
-    countEl.textContent = (cat === 'all' && !sub)
+    countEl.textContent = (cat === 'all' && !sub && !hasQuery)
       ? 'Показано ' + partsLabel(total)
       : 'Показано ' + partsLabel(shown) + ' з ' + total;
   }
   const reset = document.getElementById('partsReset');
-  if (reset) reset.hidden = (cat === 'all' && !sub);
+  if (reset) reset.hidden = (cat === 'all' && !sub && !hasQuery);
   const empty = document.getElementById('partsEmpty');
-  if (empty) empty.hidden = shown > 0;
+  if (empty) {
+    empty.hidden = shown > 0;
+    empty.textContent = hasQuery
+      ? 'За запитом «' + String(CATALOG.q).trim() + '» нічого не знайдено.'
+      : 'У цій категорії поки немає товарів.';
+  }
   grid.hidden = shown === 0 && total > 0;
 
   if (opts.closeSide) {
@@ -286,7 +299,9 @@ function renderContent(c) {
         const photo = p.photo
           ? `<img src="${esc(p.photo)}" alt="${esc(p.title || '')}" loading="lazy">`
           : `<span class="pcard-noimg">${cat.photo ? `<img src="${esc(cat.photo)}" alt="">` : '🔧'}</span>`;
-        return `<article class="pcard" data-cat="${esc(p.cat || '')}" data-sub="${esc(p.sub || '')}">
+        // Текст для пошуку: назва + артикул + категорія + підкатегорія
+        const haystack = [p.title, p.sku, p.sub, cat.label].filter(Boolean).join(' ').toLowerCase();
+        return `<article class="pcard" data-cat="${esc(p.cat || '')}" data-sub="${esc(p.sub || '')}" data-search="${esc(haystack)}">
           <div class="pcard-img">${photo}</div>
           <div class="pcard-body">
             ${stockText ? `<div class="pcard-stock ${stockCls}">${esc(stockText)}</div>` : ''}
@@ -494,6 +509,10 @@ function init() {
 
     const resetBtn = e.target.closest('#partsReset');
     if (resetBtn) {
+      const inp = document.getElementById('partsSearch');
+      if (inp) inp.value = '';
+      CATALOG.q = '';
+      toggleSearchClear('');
       applyCatalogFilter('all', '', { closeSide: true });
       return;
     }
@@ -510,6 +529,56 @@ function init() {
       return;
     }
   });
+
+  // --- Пошук по каталогу ---
+  const searchInput = document.getElementById('partsSearch');
+  const searchClear = document.getElementById('searchClear');
+
+  function toggleSearchClear(q) {
+    if (searchClear) searchClear.hidden = !String(q || '').trim();
+  }
+
+  if (searchInput) {
+    toggleSearchClear(searchInput.value);
+    // Затримка 180 мс — щоб не фільтрувати на кожну клавішу
+    let searchTimer = null;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        CATALOG.q = searchInput.value;
+        toggleSearchClear(CATALOG.q);
+        applyCatalogFilter(CATALOG.cat, CATALOG.sub);
+      }, 180);
+    });
+    // Enter — одразу застосувати (без очікування)
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(searchTimer);
+        CATALOG.q = searchInput.value;
+        toggleSearchClear(CATALOG.q);
+        applyCatalogFilter(CATALOG.cat, CATALOG.sub);
+      }
+      if (e.key === 'Escape' && searchInput.value) {
+        searchInput.value = '';
+        CATALOG.q = '';
+        toggleSearchClear('');
+        applyCatalogFilter(CATALOG.cat, CATALOG.sub);
+      }
+    });
+  }
+
+  if (searchClear) {
+    searchClear.addEventListener('click', () => {
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      CATALOG.q = '';
+      toggleSearchClear('');
+      applyCatalogFilter(CATALOG.cat, CATALOG.sub);
+    });
+  }
 
   // --- Підсвітка активного пункту меню ---
   const sections = document.querySelectorAll('section[id]');
