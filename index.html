@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 
@@ -35,6 +35,10 @@
           <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
           <span id="headerPhoneText"></span>
         </a>
+        <button class="cart-btn icon-btn" id="cartBtn" title="Кошик" aria-label="Кошик">
+          <svg viewBox="0 0 24 24" width="19" height="19"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4m10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4M7.16 14h9.45a2 2 0 0 0 1.96-1.62l1.68-7A1 1 0 0 0 19.3 4H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44A2 2 0 0 0 7 18h12v-2H7.42a.25.25 0 0 1-.22-.37L8.1 14Z"/></svg>
+          <span class="cart-count" id="cartCount" hidden>0</span>
+        </button>
         <button class="theme-toggle icon-btn" id="themeToggle" title="Змінити тему">
           <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10m0-5h-1v3h2V2h-1m0 18h-1v3h2v-3h-1M2 11v2h3v-2H2m17 0v2h3v-2h-3M4.2 4.2 5.6 2.8 7.7 4.9 6.3 6.3 4.2 4.2m12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4-2.1-2.1M19.8 4.2l-2.1 2.1 1.4 1.4 2.1-2.1-1.4-1.4M4.2 19.8l2.1-2.1 1.4 1.4-2.1 2.1-1.4-1.4"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.9-3.42 2.26-4.4A9.3 9.3 0 0 0 12 3"/></svg>
@@ -140,7 +144,6 @@
       </a>
       <p class="footer-copy" id="footerCopy">© 2026 «Агроспецтех». Усі права захищені.</p>
       <div class="footer-links" id="footerLinks">
-        <a href="#parts">Каталог</a>
         <a href="#services">Послуги</a>
         <a href="#contacts">Контакти</a>
       </div>
@@ -149,9 +152,32 @@
 
   <button class="to-top" id="toTop" title="Вгору">↑</button>
 
+  <!-- ===== КОШИК ===== -->
+  <div class="cart-overlay" id="cartOverlay" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" hidden aria-label="Кошик">
+    <div class="cart-head">
+      <h2>Кошик <span class="cart-head-count" id="cartHeadCount"></span></h2>
+      <button type="button" class="icon-btn" id="cartClose" title="Закрити">✕</button>
+    </div>
+    <div class="cart-list" id="cartList"></div>
+    <div class="cart-empty" id="cartEmpty">Кошик порожній.<br>Додайте товари з каталогу.</div>
+    <div class="cart-foot" id="cartFoot" hidden>
+      <div class="cart-total-row">
+        <span>Разом</span>
+        <strong id="cartTotal">0 ₴</strong>
+      </div>
+      <p class="cart-hint">Ціна орієнтовна — підтвердимо по телефону.</p>
+      <div class="cart-actions">
+        <a class="btn btn-primary" id="cartOrder" href="tel:">📞 Замовити по телефону</a>
+        <button type="button" class="btn btn-ghost" id="cartClear">Очистити</button>
+      </div>
+      <button type="button" class="cart-copy" id="cartCopy">📋 Скопіювати список товарів</button>
+    </div>
+  </aside>
+
   <!-- Вміст сайту. Якщо відкрити index.html подвійним кліком (file://),
        fetch() не працює, тож script.js бере текст із window.SITE_CONTENT -->
-  <script src="content.js?v=8"></script>
-  <script src="script.js?v=8"></script>
+  <script src="content.js?v=9"></script>
+  <script src="script.js?v=9"></script>
 </body>
 </html>

@@ -58,6 +58,179 @@ function partsLabel(n) {
   return n + ' ' + pluralUk(n, 'товар', 'товари', 'товарів');
 }
 
+/* ============ Кошик ============ */
+const CART_KEY = 'agrotech_cart_v1';
+let CART = [];          // [{id,title,sku,price,num,photo,qty}]
+
+function cartLoad() {
+  try {
+    const raw = localStorage.getItem(CART_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    CART = Array.isArray(arr) ? arr.filter((i) => i && i.id) : [];
+  } catch (e) { CART = []; }
+}
+function cartSave() {
+  try { localStorage.setItem(CART_KEY, JSON.stringify(CART)); } catch (e) { /* приватний режим */ }
+}
+// «1 234,50 ₴» → 1234.5 ; якщо ціни немає/не число → 0
+function priceNum(s) {
+  const m = String(s || '').replace(/\s/g, '').replace(/,/g, '.').match(/-?\d+(\.\d+)?/);
+  return m ? parseFloat(m[0]) : 0;
+}
+function money(n) {
+  const rounded = Math.round(n * 100) / 100;
+  const txt = Number.isInteger(rounded)
+    ? rounded.toLocaleString('uk-UA')
+    : rounded.toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return txt + ' ₴';
+}
+function cartCount() { return CART.reduce((n, i) => n + i.qty, 0); }
+function cartTotal() { return CART.reduce((s, i) => s + (i.num * i.qty), 0); }
+
+function cartAdd(item) {
+  const found = CART.find((i) => i.id === item.id);
+  if (found) found.qty += 1;
+  else CART.push(Object.assign({}, item, { qty: 1 }));
+  cartSave();
+  cartRender();
+}
+function cartSetQty(id, qty) {
+  const it = CART.find((i) => i.id === id);
+  if (!it) return;
+  if (qty <= 0) CART = CART.filter((i) => i.id !== id);
+  else it.qty = Math.min(999, qty);
+  cartSave();
+  cartRender();
+}
+function cartRemove(id) {
+  CART = CART.filter((i) => i.id !== id);
+  cartSave();
+  cartRender();
+}
+function cartClear() {
+  CART = [];
+  cartSave();
+  cartRender();
+}
+
+// Підсвітка кнопок «У кошик» на картках + лічильник у шапці
+function cartSyncButtons() {
+  const ids = new Set(CART.map((i) => i.id));
+  document.querySelectorAll('.pcard[data-id]').forEach((card) => {
+    const inCart = ids.has(card.dataset.id);
+    card.classList.toggle('in-cart', inCart);
+    const btn = card.querySelector('[data-add-cart]');
+    if (btn) {
+      btn.classList.toggle('in-cart', inCart);
+      const lbl = btn.querySelector('[data-add-label]');
+      if (lbl) lbl.textContent = inCart ? 'У кошику' : 'У кошик';
+    }
+  });
+
+  const badge = document.getElementById('cartCount');
+  if (badge) {
+    const n = cartCount();
+    const prev = badge.textContent;
+    badge.textContent = n > 99 ? '99+' : String(n);
+    badge.hidden = n === 0;
+    if (n > 0 && prev !== badge.textContent) {
+      badge.classList.remove('bump');
+      void badge.offsetWidth;      // перезапуск анімації
+      badge.classList.add('bump');
+    }
+  }
+}
+
+function cartRender() {
+  const list = document.getElementById('cartList');
+  const empty = document.getElementById('cartEmpty');
+  const foot = document.getElementById('cartFoot');
+  const headCount = document.getElementById('cartHeadCount');
+  if (!list) return;
+
+  cartSyncButtons();
+
+  list.innerHTML = CART.map((i) => `
+    <div class="cart-item" data-cart-id="${esc(i.id)}">
+      <div class="cart-item-img">${i.photo ? `<img src="${esc(i.photo)}" alt="">` : '🔧'}</div>
+      <div>
+        <div class="cart-item-name" title="${esc(i.title)}">${esc(i.title)}</div>
+        ${i.sku ? `<div class="cart-item-sku">Артикул: ${esc(i.sku)}</div>` : ''}
+        <div class="cart-item-row">
+          <span class="cart-qty">
+            <button type="button" data-qty="-1" aria-label="Менше">−</button>
+            <span>${i.qty}</span>
+            <button type="button" data-qty="1" aria-label="Більше">+</button>
+          </span>
+          <span class="cart-item-price">${money(i.num * i.qty)}</span>
+          <button type="button" class="cart-item-del" data-del title="Прибрати">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const n = cartCount();
+  if (empty) empty.hidden = n > 0;
+  if (foot) foot.hidden = n === 0;
+  if (headCount) headCount.textContent = n ? '(' + partsLabel(n) + ')' : '';
+  const totalEl = document.getElementById('cartTotal');
+  if (totalEl) totalEl.textContent = money(cartTotal());
+}
+
+function cartToggle(open) {
+  const drawer = document.getElementById('cartDrawer');
+  const overlay = document.getElementById('cartOverlay');
+  if (!drawer || !overlay) return;
+  const show = open == null ? drawer.hidden : !!open;
+  drawer.hidden = !show;
+  overlay.hidden = !show;
+  document.body.style.overflow = show ? 'hidden' : '';
+  if (show) cartRender();
+}
+
+// Текст замовлення для копіювання / відправлення
+function cartOrderText() {
+  const c = window.SITE_CONTENT || {};
+  const name = (c.site && c.site.name) || '';
+  const lines = CART.map((i, n) =>
+    (n + 1) + '. ' + i.title + (i.sku ? ' (арт. ' + i.sku + ')' : '') +
+    ' — ' + i.qty + ' шт × ' + money(i.num) + ' = ' + money(i.num * i.qty)
+  );
+  return 'Замовлення' + (name ? ' — ' + name : '') + ':\n' +
+    lines.join('\n') + '\n\nРазом: ' + money(cartTotal());
+}
+
+function cartCopyList() {
+  const text = cartOrderText();
+  const done = () => toastMsg('Скопійовано! Надішліть текст нам.');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { /* ignore */ }
+  document.body.removeChild(ta);
+}
+
+// Невелике повідомлення-сповіщення
+function toastMsg(text) {
+  let el = document.getElementById('siteToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'siteToast';
+    el.className = 'site-toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toastMsg._t);
+  toastMsg._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
 // Ліве меню категорій (іконки з адмінки, підкатегорії — через кому в полі «subs»)
 function buildCatalogCats(parts) {
   const cats = Array.isArray(parts.categories) ? parts.categories : [];
@@ -114,15 +287,19 @@ function applyCatalogFilter(cat, sub, opts) {
   if (cat !== 'all' && !labels[cat]) { cat = 'all'; sub = ''; }
   if (cat === 'all') sub = '';
 
-  // Пошуковий запит: кілька слів через пробіл — усі мають збігатися
+  // Пошуковий запит: кілька слів через пробіл — усі мають збігатися.
+  // Якщо є запит — шукаємо по всьому каталогу, незалежно від вибраної категорії.
   const words = String(CATALOG.q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const searching = words.length > 0;
 
   let shown = 0;
   const cards = grid.querySelectorAll('.pcard');
   cards.forEach((card) => {
-    const okCat = (cat === 'all' || card.dataset.cat === cat) && (!sub || card.dataset.sub === sub);
+    const okCat = searching
+      ? true
+      : (cat === 'all' || card.dataset.cat === cat) && (!sub || card.dataset.sub === sub);
     const hay = card.dataset.search || '';
-    const okSearch = !words.length || words.every((w) => hay.indexOf(w) !== -1);
+    const okSearch = !searching || words.every((w) => hay.indexOf(w) !== -1);
     const ok = okCat && okSearch;
     card.hidden = !ok;
     if (ok) shown += 1;
@@ -292,7 +469,7 @@ function renderContent(c) {
 
     const grid = document.getElementById('partsGrid');
     if (grid) {
-      grid.innerHTML = items.map((p) => {
+      grid.innerHTML = items.map((p, idx) => {
         const cat = catById[p.cat] || {};
         const stockCls = p.stock === 'in' ? 'in' : (p.stock === 'order' ? 'order' : '');
         const stockText = (p.stock !== 'none' && String(p.stockText || '').trim()) ? String(p.stockText).trim() : '';
@@ -301,7 +478,11 @@ function renderContent(c) {
           : `<span class="pcard-noimg">${cat.photo ? `<img src="${esc(cat.photo)}" alt="">` : '🔧'}</span>`;
         // Текст для пошуку: назва + артикул + категорія + підкатегорія
         const haystack = [p.title, p.sku, p.sub, cat.label].filter(Boolean).join(' ').toLowerCase();
-        return `<article class="pcard" data-cat="${esc(p.cat || '')}" data-sub="${esc(p.sub || '')}" data-search="${esc(haystack)}">
+        // Унікальний id товару для кошика
+        const cartId = String(p.sku || '').trim() || ('i' + idx);
+        return `<article class="pcard" data-cat="${esc(p.cat || '')}" data-sub="${esc(p.sub || '')}" data-search="${esc(haystack)}"
+          data-id="${esc(cartId)}" data-title="${esc(p.title || '')}" data-sku="${esc(p.sku || '')}"
+          data-price="${esc(p.price || '')}" data-photo="${esc(p.photo || '')}">
           <div class="pcard-img">${photo}</div>
           <div class="pcard-body">
             ${stockText ? `<div class="pcard-stock ${stockCls}">${esc(stockText)}</div>` : ''}
@@ -309,7 +490,13 @@ function renderContent(c) {
             ${p.sku ? `<div class="pcard-sku">Артикул: ${esc(p.sku)}</div>` : ''}
             <div class="pcard-foot">
               <div class="pcard-price">${esc(p.price || '')}</div>
-              <a class="pcard-order" href="${orderHref}">${esc(p.order || 'Замовити')}</a>
+              <div class="pcard-btns">
+                <button type="button" class="pcard-add" data-add-cart title="Додати в кошик">
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4m10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4M7.16 14h9.45a2 2 0 0 0 1.96-1.62l1.68-7A1 1 0 0 0 19.3 4H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44A2 2 0 0 0 7 18h12v-2H7.42a.25.25 0 0 1-.22-.37L8.1 14Z"/></svg>
+                  <span data-add-label>У кошик</span>
+                </button>
+                <a class="pcard-order" href="${orderHref}">${esc(p.order || 'Замовити')}</a>
+              </div>
             </div>
           </div>
         </article>`;
@@ -317,6 +504,7 @@ function renderContent(c) {
     }
 
     applyCatalogFilter(CATALOG.cat, CATALOG.sub);
+    cartSyncButtons();   // підсвітити «У кошику» після перемальовування сітки
   }
 
   // --- Відгуки ---
@@ -452,6 +640,61 @@ function init() {
 
   toTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
+  // --- Кошик ---
+  cartLoad();
+  cartRender();
+
+  document.getElementById('cartBtn')?.addEventListener('click', () => cartToggle());
+  document.getElementById('cartClose')?.addEventListener('click', () => cartToggle(false));
+  document.getElementById('cartOverlay')?.addEventListener('click', () => cartToggle(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') cartToggle(false);
+  });
+
+  // Кліки всередині панелі кошика (делегування — список перемальовується)
+  document.getElementById('cartDrawer')?.addEventListener('click', (e) => {
+    const row = e.target.closest('.cart-item');
+    if (!row) return;
+    const id = row.dataset.cartId;
+    if (e.target.closest('[data-del]')) { cartRemove(id); return; }
+    const q = e.target.closest('[data-qty]');
+    if (q) {
+      const it = CART.find((i) => i.id === id);
+      if (it) cartSetQty(id, it.qty + Number(q.dataset.qty));
+    }
+  });
+
+  document.getElementById('cartClear')?.addEventListener('click', () => {
+    if (CART.length && confirm('Очистити кошик?')) cartClear();
+  });
+
+  // Телефон для кнопки «Замовити по телефону»
+  const orderBtn = document.getElementById('cartOrder');
+  if (orderBtn) {
+    const setTel = () => {
+      const c = window.SITE_CONTENT || {};
+      const href = (c.site && c.site.phoneHref) ? 'tel:' + c.site.phoneHref : '';
+      if (href) {
+        orderBtn.setAttribute('href', href);
+      } else {
+        // Телефону ще немає — кнопка копіює список замовлення
+        orderBtn.removeAttribute('href');
+        orderBtn.innerHTML = '📋 Скопіювати замовлення';
+        orderBtn.title = 'Номер телефону ще не вказано в адмінці';
+      }
+    };
+    setTel();
+    orderBtn.addEventListener('click', (e) => {
+      if (!orderBtn.getAttribute('href')) {
+        e.preventDefault();
+        cartCopyList();
+      }
+    });
+  }
+
+  // Скопіювати список товарів
+  document.getElementById('cartCopy')?.addEventListener('click', cartCopyList);
+
   // --- Мобільне меню ---
   const burger = document.getElementById('burger');
   const nav = document.getElementById('nav');
@@ -503,6 +746,24 @@ function init() {
           if (g !== group) g.classList.remove('open');
         });
         group.classList.toggle('open', willOpen);
+      }
+      return;
+    }
+
+    // Кнопка «У кошик» на картці товару
+    const addBtn = e.target.closest('[data-add-cart]');
+    if (addBtn) {
+      const card = addBtn.closest('.pcard');
+      if (card && card.dataset.id) {
+        cartAdd({
+          id: card.dataset.id,
+          title: card.dataset.title || '',
+          sku: card.dataset.sku || '',
+          price: card.dataset.price || '',
+          num: priceNum(card.dataset.price),
+          photo: card.dataset.photo || '',
+        });
+        toastMsg('Додано в кошик: ' + (card.dataset.title || ''));
       }
       return;
     }

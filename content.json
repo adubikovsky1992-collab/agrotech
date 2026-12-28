@@ -2114,10 +2114,6 @@
   },
   "footerLinks": [
     {
-      "label": "Каталог",
-      "href": "#parts"
-    },
-    {
       "label": "Послуги",
       "href": "#services"
     },

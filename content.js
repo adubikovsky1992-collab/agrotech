@@ -2115,10 +2115,6 @@ window.SITE_CONTENT = {
   },
   "footerLinks": [
     {
-      "label": "Каталог",
-      "href": "#parts"
-    },
-    {
       "label": "Послуги",
       "href": "#services"
     },
