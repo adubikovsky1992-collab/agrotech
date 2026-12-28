@@ -458,146 +458,6 @@ input, select, textarea { font-family: inherit; }
 /* --- Права колонка: слайдер, лічильник, сітка --- */
 .catalog-main { min-width: 0; }
 
-.promo-slider {
-  position: relative;
-  aspect-ratio: 820 / 500;
-  margin-bottom: 18px;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: #0f172a;
-  box-shadow: 0 10px 30px rgba(12, 13, 25, .10);
-}
-.promo-track {
-  display: flex;
-  height: 100%;
-  transition: transform .55s cubic-bezier(.22, .61, .36, 1);
-  will-change: transform;
-}
-.slide {
-  position: relative;
-  flex: 0 0 100%;
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: hidden;
-}
-.slide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 5s ease;
-}
-.slide:hover img { transform: scale(1.03); }
-.slide::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(6, 10, 24, .30) 0%, rgba(6, 10, 24, 0) 45%, rgba(6, 10, 24, .10) 100%);
-  pointer-events: none;
-}
-.slide-overlay {
-  position: absolute;
-  z-index: 2;
-  left: 22px;
-  top: 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  max-width: calc(100% - 100px);
-  pointer-events: none;
-}
-.slide-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 11px 16px 12px;
-  border-radius: 14px;
-  background: rgba(8, 12, 28, .78);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
-}
-.slide-text span {
-  color: rgba(255, 255, 255, .82);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  line-height: 1.3;
-}
-.slide-text b {
-  font-family: "Poppins", "DM Sans", sans-serif;
-  font-size: 27px;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -.2px;
-  color: #ffc531;
-}
-.slide-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 16px 9px 18px;
-  border-radius: 999px;
-  background: #ffb500;
-  color: #111827;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
-  transition: transform .15s, background .15s;
-}
-.slide:hover .slide-btn { background: #ffc531; transform: translateX(3px); }
-.slider-arrow {
-  position: absolute;
-  z-index: 3;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  padding: 0 0 3px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .92);
-  color: #111827;
-  font-size: 24px;
-  line-height: 1;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
-  transition: background .15s, transform .15s;
-}
-.slider-arrow:hover { background: #fff; transform: translateY(-50%) scale(1.06); }
-.slider-arrow.prev { left: 12px; }
-.slider-arrow.next { right: 12px; }
-.slider-dots {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 6px;
-  padding: 5px 8px;
-  border-radius: 999px;
-  background: rgba(8, 12, 28, .45);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-.slider-dots:empty { display: none; }
-.slider-dot {
-  width: 7px;
-  height: 7px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .55);
-  transition: width .2s, background .2s;
-}
-.slider-dot.active { width: 20px; border-radius: 999px; background: #ffb500; }
-
 .catalog-toolbar {
   display: flex;
   align-items: center;
@@ -925,19 +785,6 @@ input, select, textarea { font-family: inherit; }
 
 @media (max-width: 720px) {
   .parts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .promo-slider { margin-bottom: 14px; border-radius: 14px; }
-  .slide-overlay { left: 12px; top: 12px; gap: 7px; max-width: calc(100% - 64px); }
-  .slide-text { padding: 7px 10px 8px; border-radius: 10px; gap: 1px; }
-  .slide-text span { font-size: 9px; letter-spacing: .06em; }
-  .slide-text b { font-size: 18px; }
-  .slide-btn { padding: 6px 11px; font-size: 11.5px; gap: 5px; }
-  .slide-btn svg { width: 12px; height: 12px; }
-  .slider-arrow { width: 30px; height: 30px; font-size: 19px; }
-  .slider-arrow.prev { left: 8px; }
-  .slider-arrow.next { right: 8px; }
-  .slider-dots { bottom: 8px; padding: 4px 6px; gap: 5px; }
-  .slider-dot { width: 6px; height: 6px; }
-  .slider-dot.active { width: 16px; }
   .catalog-toolbar { margin-bottom: 10px; }
   .pcard-img { padding: 7px; }
   .pcard-body { padding: 9px 9px 10px; gap: 4px; }
@@ -981,8 +828,6 @@ input, select, textarea { font-family: inherit; }
   .card-title { font-size: 17px; }
   .container { width: min(1160px, 100% - 24px); }
   .btn-lg { padding: 13px 20px; font-size: 14px; }
-  .slide-text b { font-size: 15px; }
-  .slide-btn { padding: 5px 9px; font-size: 10.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

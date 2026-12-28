@@ -361,44 +361,6 @@ function renderContent(c) {
     const catsBox = document.getElementById('partsCats');
     if (catsBox) catsBox.innerHTML = buildCatalogCats(c.parts);
 
-    // --- Банери-слайдер ---
-    const banners = Array.isArray(c.parts.banners) ? c.parts.banners : [];
-    const slider = document.getElementById('partsSlider');
-    const track = document.getElementById('sliderTrack');
-    const dots = document.getElementById('sliderDots');
-    const prevBtn = document.getElementById('sliderPrev');
-    const nextBtn = document.getElementById('sliderNext');
-
-    if (slider && track && dots) {
-      if (banners.length) {
-        slider.hidden = false;
-        track.innerHTML = banners.map((b) => {
-          const cat = b.cat || '';
-          // порожній cat — банер просто веде до каталогу
-          const text = (b.label || b.brand)
-            ? `<div class="slide-text">${b.label ? `<span>${esc(b.label)}</span>` : ''}${b.brand ? `<b>${esc(b.brand)}</b>` : ''}</div>`
-            : '';
-          return `<a class="slide" href="#parts" data-cat="${esc(cat)}" data-sub="${esc(b.sub || '')}">
-            ${b.photo ? `<img src="${esc(b.photo)}" alt="${esc(((b.label || '') + ' ' + (b.brand || '')).trim())}" loading="lazy">` : ''}
-            <div class="slide-overlay">
-              ${text}
-              ${b.btn ? `<span class="slide-btn">${esc(b.btn)} <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M5 11h11.2l-4.6-4.6L13 5l7 7-7 7-1.4-1.4 4.6-4.6H5z"/></svg></span>` : ''}
-            </div>
-          </a>`;
-        }).join('');
-        dots.innerHTML = banners.length > 1
-          ? banners.map((_, i) => `<button type="button" class="slider-dot${i === 0 ? ' active' : ''}" data-slide="${i}" aria-label="Банер ${i + 1}"></button>`).join('')
-          : '';
-        if (prevBtn) prevBtn.hidden = banners.length <= 1;
-        if (nextBtn) nextBtn.hidden = banners.length <= 1;
-      } else {
-        slider.hidden = true;
-        track.innerHTML = '';
-        dots.innerHTML = '';
-      }
-    }
-    CATALOG.sliderIdx = 0;
-
     // --- Сітка товарів ---
     const items = Array.isArray(c.parts.items) ? c.parts.items : [];
     const catById = {};
@@ -430,7 +392,6 @@ function renderContent(c) {
     }
 
     applyCatalogFilter(CATALOG.cat, CATALOG.sub);
-    initSlider();
   }
 
   // --- Відгуки ---
@@ -641,44 +602,7 @@ function init() {
       applyCatalogFilter(catBtn.dataset.cat || 'all', '', { closeSide: true });
       return;
     }
-
-    const slide = e.target.closest('.slide');
-    if (slide) {
-      e.preventDefault();
-      const cat = slide.dataset.cat || '';
-      if (cat) {
-        applyCatalogFilter(cat, slide.dataset.sub || '', { closeSide: true });
-        document.getElementById('catalogShell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-      return;
-    }
-
-    const dot = e.target.closest('.slider-dot');
-    if (dot) {
-      sliderGo(Number(dot.dataset.slide) || 0);
-      return;
-    }
-
-    if (e.target.closest('#sliderPrev')) { sliderGo(CATALOG.sliderIdx - 1); return; }
-    if (e.target.closest('#sliderNext')) { sliderGo(CATALOG.sliderIdx + 1); return; }
   });
-
-  // Пауза автопрокрутки, поки курсор над слайдером
-  const sliderEl = document.getElementById('partsSlider');
-  sliderEl?.addEventListener('mouseenter', () => clearInterval(CATALOG.sliderTimer));
-  sliderEl?.addEventListener('mouseleave', restartSliderTimer);
-
-  // Свайп на телефоні
-  let touchX = null;
-  sliderEl?.addEventListener('touchstart', (e) => {
-    touchX = e.touches[0] ? e.touches[0].clientX : null;
-  }, { passive: true });
-  sliderEl?.addEventListener('touchend', (e) => {
-    if (touchX == null) return;
-    const dx = (e.changedTouches[0] ? e.changedTouches[0].clientX : touchX) - touchX;
-    touchX = null;
-    if (Math.abs(dx) > 40) sliderGo(CATALOG.sliderIdx + (dx < 0 ? 1 : -1));
-  }, { passive: true });
 
   // --- Підсвітка активного пункту меню ---
   const sections = document.querySelectorAll('section[id]');

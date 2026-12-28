@@ -104,32 +104,7 @@ window.SITE_CONTENT = {
         "photo": "images/cat/drony.svg"
       }
     ],
-    "banners": [
-      {
-        "label": "Запчастини",
-        "brand": "John Deere",
-        "btn": "Перейти",
-        "cat": "silygosptehnika",
-        "sub": "",
-        "photo": "images/banners/banner-1-desktop.png"
-      },
-      {
-        "label": "Запчастини",
-        "brand": "New Holland",
-        "btn": "Перейти",
-        "cat": "silygosptehnika",
-        "sub": "CNH",
-        "photo": "images/banners/banner-2-desktop.png"
-      },
-      {
-        "label": "Запчастини для техніки",
-        "brand": "CLAAS",
-        "btn": "Купити",
-        "cat": "silygosptehnika",
-        "sub": "",
-        "photo": "images/banners/banner-4-desktop.png"
-      }
-    ],
+    "banners": [],
     "items": [
       {
         "cat": "silygosptehnika",
