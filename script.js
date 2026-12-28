@@ -268,10 +268,6 @@ function renderContent(c) {
 
   // --- Запчастини (каталог) ---
   if (c.parts) {
-    setText('partsTag', c.parts.tag);
-    setText('partsTitle', c.parts.title);
-    setText('partsSub', c.parts.subtitle);
-
     const catsBox = document.getElementById('partsCats');
     if (catsBox) catsBox.innerHTML = buildCatalogCats(c.parts);
 
