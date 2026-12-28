@@ -1,23 +1,23 @@
 {
   "site": {
-    "name": "Игорь Мельник",
-    "title": "АгроТех — ремонт тракторів і запчастини",
+    "name": "Агроспецтех",
+    "title": "Агроспецтех — ремонт тракторів і запчастини",
     "description": "Ремонт тракторів і запчастин. Діагностика, ремонт двигунів, гідравліки та трансмісії.",
     "phone": "",
     "address": "",
-    "copyright": "© 2026 «АгроТех». Усі права захищені.",
+    "copyright": "© 2026 «Агроспецтех». Усі права захищені.",
     "email": "",
     "hours": "",
     "phoneHref": ""
   },
   "nav": [
     {
-      "label": "Послуги",
-      "href": "#services"
+      "label": "Каталог",
+      "href": "#parts"
     },
     {
-      "label": "Запчастини",
-      "href": "#parts"
+      "label": "Послуги",
+      "href": "#services"
     },
     {
       "label": "Відгуки",
@@ -44,12 +44,6 @@
         "label": "Запасні частини до сільгосптехніки",
         "subs": "Claas, CNH, Elvorti (Червона Зірка), Gaspardo, John Deere, OROS, WIRAX, МТЗ",
         "photo": "images/cat/silygosptehnika.svg"
-      },
-      {
-        "id": "gruzovye",
-        "label": "Запасні частини до вантажних авто",
-        "subs": "",
-        "photo": "images/cat/gruzovye.svg"
       },
       {
         "id": "accumulators",
@@ -86,12 +80,6 @@
         "label": "Шини та диски",
         "subs": "Galaxy, ROSAVA, Speedways",
         "photo": "images/cat/shiny.svg"
-      },
-      {
-        "id": "drony",
-        "label": "Дрони",
-        "subs": "DJI AGRAS, DJI Matrice, DJI Mavik, Аксесуари, Акумулятори, Обладнання, Пропелери та частини",
-        "photo": "images/cat/drony.svg"
       }
     ],
     "banners": [],
@@ -383,294 +371,6 @@
         "stockText": "У наявності (1)",
         "order": "Замовити",
         "photo": "images/products/p024.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Аварійне з'єднання пряме 10мм (пластик+метал) рятувальник покращ.(SILA)",
-        "sku": "АС C-10 У",
-        "price": "41.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (6+)",
-        "order": "Замовити",
-        "photo": ""
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Аварійне з'єднання пряме 6мм (пластик) (SILA)",
-        "sku": "АС C-6",
-        "price": "15.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (6+)",
-        "order": "Замовити",
-        "photo": "images/products/p026.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Бачок омивача 2,5л нового зразка (під насос зовні) з насосом 24V КАМАЗ, МАЗ, КрАЗ, ГАЗ, ПАЗ",
-        "sku": "1122.5208010-05",
-        "price": "508.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (1)",
-        "order": "Замовити",
-        "photo": "images/products/p027.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Башмак балансиру КамАЗ (втулки латунні) АВТО-СОЮЗ 88",
-        "sku": "55111-2918070-88",
-        "price": "25 448.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (1)",
-        "order": "Замовити",
-        "photo": ""
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Болт валу кард. ГАЗ 53 з гайкою та гровером",
-        "sku": "290863-П29",
-        "price": "27.20 ₴",
-        "stock": "in",
-        "stockText": "У наявності (6)",
-        "order": "Замовити",
-        "photo": "images/products/p029.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Болт валу кард. з гайкою та гровером ГАЗЕЛЬ, УАЗ, ВОЛГА",
-        "sku": "201518-П29",
-        "price": "28.30 ₴",
-        "stock": "in",
-        "stockText": "У наявності (2)",
-        "order": "Замовити",
-        "photo": "images/products/p030.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Вал кермовий ГАЗ 3307,3309 (верх.) рульова колонка (ГАЗ)",
-        "sku": "4301-3400018",
-        "price": "11 267.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (1)",
-        "order": "Замовити",
-        "photo": "images/products/p031.png"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Вимикач аварійної сигналізації ЗІЛ, ГАЗ, УАЗ, ВАЗ 01-07, МТЗ (12V, 6 конт.) (DETALKA)",
-        "sku": "245.3710-02",
-        "price": "240.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (2)",
-        "order": "Замовити",
-        "photo": ""
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Вказівник напруги МАЗ, БелАЗ, ЗІЛ, Т-130, Т-330, Т-400/500 ЧТЗ",
-        "sku": "11.3812010",
-        "price": "273.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (1)",
-        "order": "Замовити",
-        "photo": "images/products/p033.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Гайка корончата (М16Х1,5) 250979-П29",
-        "sku": "М16х1,5 (250979-П29)",
-        "price": "15.10 ₴",
-        "stock": "in",
-        "stockText": "У наявності (5)",
-        "order": "Замовити",
-        "photo": "images/products/p034.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Головка з'єднувальна М22x1,5 з/к червона (SAMPA)",
-        "sku": "095.001-01",
-        "price": "260.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (1)",
-        "order": "Замовити",
-        "photo": ""
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Головка з'єднувальна тип PALM жовта M22x1,5 з відсікаючим клапаном (RIDER)",
-        "sku": "RD 48014CB",
-        "price": "261.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (2)",
-        "order": "Замовити",
-        "photo": "images/products/p036.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Головка з'єднувальна тип PALM жовта M22x1,5 комплект",
-        "sku": "DK 04215478",
-        "price": "416.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (1)",
-        "order": "Замовити",
-        "photo": "images/products/p037.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Датчик аварійного тиску (штекерне підк-е) (ММ-124) МАЗ, МТЗ, МоАЗ, Белаз (AGH)",
-        "sku": "ДАДВ (ММ-124)",
-        "price": "558.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (1)",
-        "order": "Замовити",
-        "photo": ""
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Дзеркало бокове Супер МАЗ, КAMАЗ 443х215 сферич.",
-        "sku": "DK-5076",
-        "price": "420.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (2)",
-        "order": "Замовити",
-        "photo": ""
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Дріт запалювання ВАЗ 2110-2112 16 кл. інж. силікон компл. (DECARO)",
-        "sku": "2110-3707080-02",
-        "price": "467.10 ₴",
-        "stock": "in",
-        "stockText": "У наявності (1)",
-        "order": "Замовити",
-        "photo": "images/products/p040.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Елемент ф-ра повітря. КАМАЗ ЄВРО-2 (вставка для CH1225) MB ATLAS CLAAS AGRO (SAMPIYON)",
-        "sku": "721-1109560-30 (CH 1350)",
-        "price": "936.83 ₴",
-        "stock": "in",
-        "stockText": "У наявності (1)",
-        "order": "Замовити",
-        "photo": "images/products/p041.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "З'єднувач аварійний прямий 10х10 (пластик) (RIDER)",
-        "sku": "RD 01.02.72",
-        "price": "25.80 ₴",
-        "stock": "in",
-        "stockText": "У наявності (6+)",
-        "order": "Замовити",
-        "photo": "images/products/p042.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "З'єднувач аварійний прямий 8х8 (пластик) (RIDER)",
-        "sku": "RD 01.02.70",
-        "price": "24.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (6+)",
-        "order": "Замовити",
-        "photo": "images/products/p043.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "Україна",
-        "title": "Заклепка алюм. 8х18 (64 шт.) (вир-во Україна)",
-        "sku": "304117П-02 (4505)",
-        "price": "148.80 ₴",
-        "stock": "in",
-        "stockText": "У наявності (1)",
-        "order": "Замовити",
-        "photo": "images/products/p044.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "Україна",
-        "title": "Заклепка алюм. 8х24 (64шт) (в-во Україна)",
-        "sku": "304117П-02 (4508)",
-        "price": "155.60 ₴",
-        "stock": "in",
-        "stockText": "У наявності (2)",
-        "order": "Замовити",
-        "photo": "images/products/p045.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Клема акумулятора 2 шт. (латунна 200 гр., євро трубка) КАМАЗ, МАЗ переріз 16 (АВТО-СОЮЗ 88)",
-        "sku": "11-3703210-01",
-        "price": "739.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (1)",
-        "order": "Замовити",
-        "photo": "images/products/p046.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Клема акумуляторная плюс для MAN гвинтовая",
-        "sku": "051019",
-        "price": "692.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (2)",
-        "order": "Замовити",
-        "photo": "images/products/p047.jpg"
-      },
-      {
-        "cat": "gruzovye",
-        "sub": "",
-        "brand": "",
-        "title": "Клеми акумуляторні латунні,(5320-3703001/2) болт затискач, 175гр, 2 шт.",
-        "sku": "DK-TC175",
-        "price": "411.00 ₴",
-        "stock": "in",
-        "stockText": "У наявності (3)",
-        "order": "Замовити",
-        "photo": "images/products/p048.jpg"
       },
       {
         "cat": "accumulators",
@@ -2399,30 +2099,6 @@
         "stockText": "",
         "order": "Замовити",
         "photo": "images/products/p192.jpg"
-      },
-      {
-        "cat": "drony",
-        "sub": "",
-        "brand": "DJI",
-        "title": "Квадрокоптер DJI MAVIC 3 PRO FLy MORE Combo ( CP/MA/00000660/01 )",
-        "sku": "CP/MA/00000660/01",
-        "price": "72 000.00 ₴",
-        "stock": "none",
-        "stockText": "",
-        "order": "Замовити",
-        "photo": "images/products/p193.jpg"
-      },
-      {
-        "cat": "drony",
-        "sub": "",
-        "brand": "",
-        "title": "Мультикоптер (квадрокоптер) к-т DJI AGRAS T50",
-        "sku": "DJI AGRAS T50",
-        "price": "За запитом",
-        "stock": "none",
-        "stockText": "",
-        "order": "Замовити",
-        "photo": "images/products/p194.jpg"
       }
     ]
   },
@@ -2438,12 +2114,12 @@
   },
   "footerLinks": [
     {
-      "label": "Послуги",
-      "href": "#services"
+      "label": "Каталог",
+      "href": "#parts"
     },
     {
-      "label": "Запчастини",
-      "href": "#parts"
+      "label": "Послуги",
+      "href": "#services"
     },
     {
       "label": "Контакти",
