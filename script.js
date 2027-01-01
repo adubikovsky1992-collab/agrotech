@@ -638,8 +638,8 @@ function init() {
   const toTop = document.getElementById('toTop');
 
   const onScroll = () => {
-    header.classList.toggle('scrolled', window.scrollY > 8);
-    toTop.classList.toggle('show', window.scrollY > 600);
+    header?.classList.toggle('scrolled', window.scrollY > 8);
+    toTop?.classList.toggle('show', window.scrollY > 600);
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
