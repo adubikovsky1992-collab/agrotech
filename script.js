@@ -916,14 +916,14 @@ function initAdminMode() {
         showAdminBanner();
         addEditButtons();
         toastMsg('✅ Вхід успішний! Режим адміністратора увімкнено.');
-      } else if (res.status === 404) {
-        // Немає сервера (GitHub Pages) — редагування можливе лише локально
-        err.textContent = '⚠️ Редагування доступне лише на локальному сайті (127.0.0.1:8777)';
-        err.hidden = false;
-      } else {
+      } else if (res.status === 401) {
         err.textContent = 'Невірний пароль';
         err.hidden = false;
         document.getElementById('loginPw').value = '';
+      } else {
+        // Немає сервера (GitHub Pages: 404/405) — редагування можливе лише локально
+        err.textContent = '⚠️ Редагування доступне лише на локальному сайті (127.0.0.1:8777)';
+        err.hidden = false;
       }
     } catch (e) {
       err.textContent = 'Помилка з\'єднання';
