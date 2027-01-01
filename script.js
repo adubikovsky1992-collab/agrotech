@@ -886,10 +886,13 @@ function initAdminMode() {
   // Перевіряємо, чи користувач уже залогінений
   checkAdminStatus();
 
-  // Кнопка «Вхід» у футері — відкриває модалку
-  document.getElementById('loginLink')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    openLoginModal();
+  // Кнопка «Вхід» у футері — делегування на document (працює навіть після перерендерингу футера)
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('#loginLink');
+    if (link) {
+      e.preventDefault();
+      openLoginModal();
+    }
   });
 
   // Закриття модалки входу
