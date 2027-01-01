@@ -916,7 +916,12 @@ function initAdminMode() {
         showAdminBanner();
         addEditButtons();
         toastMsg('✅ Вхід успішний! Режим адміністратора увімкнено.');
+      } else if (res.status === 404) {
+        // Немає сервера (GitHub Pages) — редагування можливе лише локально
+        err.textContent = '⚠️ Редагування доступне лише на локальному сайті (127.0.0.1:8777)';
+        err.hidden = false;
       } else {
+        err.textContent = 'Невірний пароль';
         err.hidden = false;
         document.getElementById('loginPw').value = '';
       }
