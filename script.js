@@ -539,7 +539,12 @@ function renderContent(c) {
   if (Array.isArray(c.footerLinks) && c.footerLinks.length) {
     const box = document.getElementById('footerLinks');
     if (box) {
-      box.innerHTML = c.footerLinks.map((l) => `<a href="${l.href}">${l.label}</a>`).join('');
+      box.innerHTML = c.footerLinks.map((l) => {
+        // Для посилання «Вхід» додаємо id, щоб JavaScript міг підключити обробник
+        const idAttr = l.label === 'Вхід' ? ' id="loginLink"' : '';
+        const titleAttr = l.title ? ` title="${l.title}"` : '';
+        return `<a href="${l.href}"${idAttr}${titleAttr}>${l.label}</a>`;
+      }).join('');
     }
   }
 
