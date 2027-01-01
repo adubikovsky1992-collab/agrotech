@@ -23,7 +23,6 @@
       </a>
 
       <nav class="nav" id="nav">
-        <a href="#parts" class="nav-link">Каталог</a>
         <a href="#services" class="nav-link">Послуги</a>
         <a href="#about" class="nav-link">Про нас</a>
         <a href="#reviews" class="nav-link">Відгуки</a>
@@ -146,11 +145,10 @@
       <div class="footer-links" id="footerLinks">
         <a href="#services">Послуги</a>
         <a href="#contacts">Контакти</a>
+        <a href="#" id="loginLink" title="Вхід до панелі керування">Вхід</a>
       </div>
     </div>
   </footer>
-
-  <button class="to-top" id="toTop" title="Вгору">↑</button>
 
   <!-- ===== КОШИК ===== -->
   <div class="cart-overlay" id="cartOverlay" hidden></div>
@@ -175,9 +173,91 @@
     </div>
   </aside>
 
+  <!-- ===== ВХІД В АДМІНКУ (модальне вікно) ===== -->
+  <div class="modal-overlay" id="loginOverlay" hidden></div>
+  <div class="modal" id="loginModal" hidden role="dialog" aria-label="Вхід в адмінку">
+    <div class="modal-head">
+      <h2>Вхід в адмінку</h2>
+      <button type="button" class="icon-btn" id="loginClose" title="Закрити">✕</button>
+    </div>
+    <form id="loginForm">
+      <label class="modal-field">
+        <span>Пароль</span>
+        <input type="password" id="loginPw" autocomplete="current-password" placeholder="Введіть пароль" required>
+      </label>
+      <div class="modal-err" id="loginErr" hidden>Невірний пароль</div>
+      <button class="btn btn-primary" type="submit">Увійти</button>
+      <p class="modal-hint">Після входу з'являться кнопки «Редагувати» над кожним товаром.</p>
+    </form>
+  </div>
+
+  <!-- ===== РЕДАГУВАННЯ ТОВАРУ (модальне вікно) ===== -->
+  <div class="modal-overlay" id="editOverlay" hidden></div>
+  <div class="modal modal-lg" id="editModal" hidden role="dialog" aria-label="Редагування товару">
+    <div class="modal-head">
+      <h2>Редагування товару</h2>
+      <button type="button" class="icon-btn" id="editClose" title="Закрити">✕</button>
+    </div>
+    <form id="editForm">
+      <div class="edit-grid">
+        <div class="edit-photo">
+          <div class="edit-photo-preview" id="editPreview">
+            <img src="" alt="Фото товару" id="editPreviewImg" hidden>
+            <span id="editPreviewEmpty">Немає фото</span>
+          </div>
+          <label class="btn btn-ghost btn-sm">
+            📷 Змінити фото
+            <input type="file" id="editPhoto" accept="image/*" hidden>
+          </label>
+          <input type="text" id="editPhotoUrl" placeholder="Або вставте URL фото" class="modal-input">
+        </div>
+        <div class="edit-fields">
+          <label class="modal-field">
+            <span>Назва товару</span>
+            <input type="text" id="editTitle" required>
+          </label>
+          <label class="modal-field">
+            <span>Артикул</span>
+            <input type="text" id="editSku" readonly class="readonly">
+          </label>
+          <label class="modal-field">
+            <span>Ціна (грн)</span>
+            <input type="text" id="editPrice" placeholder="наприклад: 1234.00 ₴">
+          </label>
+          <label class="modal-field">
+            <span>Опис / характеристика</span>
+            <textarea id="editDesc" rows="3" placeholder="Додаткові характеристики товару"></textarea>
+          </label>
+          <label class="modal-field">
+            <span>Наявність</span>
+            <select id="editStock">
+              <option value="in">У наявності</option>
+              <option value="order">Під замовлення</option>
+              <option value="none">Немає</option>
+            </select>
+          </label>
+          <label class="modal-field">
+            <span>Текст наявності</span>
+            <input type="text" id="editStockText" placeholder="наприклад: У наявності (5)">
+          </label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="submit">💾 Зберегти</button>
+        <button class="btn btn-ghost" type="button" id="editCancel">Скасувати</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== БАНЕР АДМІН-РЕЖИМУ ===== -->
+  <div class="admin-banner" id="adminBanner" hidden>
+    <span>🔧 Режим адміністратора</span>
+    <button type="button" class="admin-logout" id="adminLogout">Вийти</button>
+  </div>
+
   <!-- Вміст сайту. Якщо відкрити index.html подвійним кліком (file://),
        fetch() не працює, тож script.js бере текст із window.SITE_CONTENT -->
-  <script src="content.js?v=9"></script>
-  <script src="script.js?v=9"></script>
+  <script src="content.js?v=10"></script>
+  <script src="script.js?v=10"></script>
 </body>
 </html>

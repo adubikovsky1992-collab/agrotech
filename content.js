@@ -9,13 +9,10 @@ window.SITE_CONTENT = {
     "copyright": "© 2026 «Агроспецтех». Усі права захищені.",
     "email": "",
     "hours": "",
-    "phoneHref": ""
+    "phoneHref": "",
+    "online": true
   },
   "nav": [
-    {
-      "label": "Каталог",
-      "href": "#parts"
-    },
     {
       "label": "Послуги",
       "href": "#services"
@@ -2121,6 +2118,11 @@ window.SITE_CONTENT = {
     {
       "label": "Контакти",
       "href": "#contacts"
+    },
+    {
+      "label": "Вхід",
+      "href": "/login",
+      "title": "Вхід до панелі керування"
     }
   ]
 };

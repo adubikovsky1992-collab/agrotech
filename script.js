@@ -482,7 +482,8 @@ function renderContent(c) {
         const cartId = String(p.sku || '').trim() || ('i' + idx);
         return `<article class="pcard" data-cat="${esc(p.cat || '')}" data-sub="${esc(p.sub || '')}" data-search="${esc(haystack)}"
           data-id="${esc(cartId)}" data-title="${esc(p.title || '')}" data-sku="${esc(p.sku || '')}"
-          data-price="${esc(p.price || '')}" data-photo="${esc(p.photo || '')}">
+          data-price="${esc(p.price || '')}" data-photo="${esc(p.photo || '')}"
+          data-description="${esc(p.description || '')}">
           <div class="pcard-img">${photo}</div>
           <div class="pcard-body">
             ${stockText ? `<div class="pcard-stock ${stockCls}">${esc(stockText)}</div>` : ''}
@@ -768,6 +769,15 @@ function init() {
       return;
     }
 
+    // Кнопка «Редагувати» (адмін-режим)
+    const editBtn = e.target.closest('.pcard-edit');
+    if (editBtn) {
+      e.stopPropagation();
+      const card = editBtn.closest('.pcard');
+      if (card) openEditModal(card);
+      return;
+    }
+
     const resetBtn = e.target.closest('#partsReset');
     if (resetBtn) {
       const inp = document.getElementById('partsSearch');
@@ -856,6 +866,279 @@ function init() {
     }, { rootMargin: '-40% 0px -55% 0px' });
 
     sections.forEach((s) => navIO.observe(s));
+  }
+
+  // --- АДМІН-РЕЖИМ ---
+  initAdminMode();
+}
+
+/* ============ АДМІН-РЕЖИМ ============ */
+
+let ADMIN = false;
+let EDITING_SKU = null;
+
+function initAdminMode() {
+  // Перевіряємо, чи користувач уже залогінений
+  checkAdminStatus();
+
+  // Кнопка «Вхід» у футері — відкриває модалку
+  document.getElementById('loginLink')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    openLoginModal();
+  });
+
+  // Закриття модалки входу
+  document.getElementById('loginClose')?.addEventListener('click', closeLoginModal);
+  document.getElementById('loginOverlay')?.addEventListener('click', closeLoginModal);
+
+  // Відправлення форми входу
+  document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pw = document.getElementById('loginPw').value;
+    const err = document.getElementById('loginErr');
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw }),
+      });
+      if (res.ok) {
+        closeLoginModal();
+        ADMIN = true;
+        showAdminBanner();
+        addEditButtons();
+        toastMsg('✅ Вхід успішний! Режим адміністратора увімкнено.');
+      } else {
+        err.hidden = false;
+        document.getElementById('loginPw').value = '';
+      }
+    } catch (e) {
+      err.textContent = 'Помилка з\'єднання';
+      err.hidden = false;
+    }
+  });
+
+  // Вихід з адмін-режиму
+  document.getElementById('adminLogout')?.addEventListener('click', () => {
+    ADMIN = false;
+    hideAdminBanner();
+    removeEditButtons();
+    toastMsg('👋 Ви вийшли з режиму адміністратора.');
+  });
+
+  // Закриття модалки редагування
+  document.getElementById('editClose')?.addEventListener('click', closeEditModal);
+  document.getElementById('editOverlay')?.addEventListener('click', closeEditModal);
+  document.getElementById('editCancel')?.addEventListener('click', closeEditModal);
+
+  // Завантаження нового фото
+  document.getElementById('editPhoto')?.addEventListener('change', handlePhotoUpload);
+
+  // Збереження товару
+  document.getElementById('editForm')?.addEventListener('submit', handleSaveProduct);
+
+  // Escape закриває модалки
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeLoginModal();
+      closeEditModal();
+    }
+  });
+}
+
+async function checkAdminStatus() {
+  try {
+    const res = await fetch('/api/admin-check', { cache: 'no-store' });
+    if (res.ok) {
+      ADMIN = true;
+      showAdminBanner();
+      addEditButtons();
+    }
+  } catch (e) {
+    // Не залогінений — просто ігноруємо
+  }
+}
+
+function showAdminBanner() {
+  const banner = document.getElementById('adminBanner');
+  if (banner) {
+    banner.hidden = false;
+    // Зсуваємо шапку вниз, щоб банер не перекривав
+    document.body.style.paddingTop = '40px';
+  }
+}
+
+function hideAdminBanner() {
+  const banner = document.getElementById('adminBanner');
+  if (banner) {
+    banner.hidden = true;
+    document.body.style.paddingTop = '';
+  }
+}
+
+function addEditButtons() {
+  if (!ADMIN) return;
+  document.querySelectorAll('.pcard-img').forEach((imgBox) => {
+    if (imgBox.querySelector('.pcard-edit')) return; // вже є
+    const card = imgBox.closest('.pcard');
+    if (!card) return;
+    const sku = card.dataset.sku || '';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pcard-edit';
+    btn.textContent = '✏️ Редагувати';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      openEditModal(card);
+    });
+    imgBox.appendChild(btn);
+  });
+}
+
+function removeEditButtons() {
+  document.querySelectorAll('.pcard-edit').forEach((btn) => btn.remove());
+}
+
+function openLoginModal() {
+  document.getElementById('loginOverlay').hidden = false;
+  document.getElementById('loginModal').hidden = false;
+  document.getElementById('loginPw').value = '';
+  document.getElementById('loginErr').hidden = true;
+  document.getElementById('loginPw').focus();
+}
+
+function closeLoginModal() {
+  document.getElementById('loginOverlay').hidden = true;
+  document.getElementById('loginModal').hidden = true;
+}
+
+function openEditModal(card) {
+  const sku = card.dataset.sku || '';
+  const title = card.dataset.title || '';
+  const price = card.dataset.price || '';
+  const photo = card.dataset.photo || '';
+  const description = card.dataset.description || '';
+  const stock = card.querySelector('.pcard-stock')?.classList.contains('in') ? 'in'
+    : card.querySelector('.pcard-stock')?.classList.contains('order') ? 'order' : 'none';
+  const stockText = card.querySelector('.pcard-stock')?.textContent || '';
+
+  EDITING_SKU = sku;
+
+  document.getElementById('editTitle').value = title;
+  document.getElementById('editSku').value = sku;
+  document.getElementById('editPrice').value = price;
+  document.getElementById('editStock').value = stock;
+  document.getElementById('editStockText').value = stockText;
+  document.getElementById('editDesc').value = description;
+  document.getElementById('editPhotoUrl').value = photo;
+
+  // Прев'ю фото
+  const previewImg = document.getElementById('editPreviewImg');
+  const previewEmpty = document.getElementById('editPreviewEmpty');
+  if (photo) {
+    previewImg.src = photo;
+    previewImg.hidden = false;
+    previewEmpty.hidden = true;
+  } else {
+    previewImg.hidden = true;
+    previewEmpty.hidden = false;
+  }
+
+  document.getElementById('editOverlay').hidden = false;
+  document.getElementById('editModal').hidden = false;
+}
+
+function closeEditModal() {
+  document.getElementById('editOverlay').hidden = true;
+  document.getElementById('editModal').hidden = true;
+  EDITING_SKU = null;
+}
+
+async function handlePhotoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const previewImg = document.getElementById('editPreviewImg');
+  const previewEmpty = document.getElementById('editPreviewEmpty');
+
+  // Локальне прев'ю
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    previewImg.src = ev.target.result;
+    previewImg.hidden = false;
+    previewEmpty.hidden = true;
+  };
+  reader.readAsDataURL(file);
+
+  // Завантаження на сервер
+  try {
+    const formData = new FormData();
+    formData.append('photo', file);
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      body: formData,
+    });
+    const data = await res.json();
+    if (res.ok && data.ok && data.url) {
+      document.getElementById('editPhotoUrl').value = data.url;
+      previewImg.src = data.url;
+      toastMsg('📷 Фото завантажено!');
+    } else {
+      toastMsg('❌ Помилка завантаження фото', 3000);
+    }
+  } catch (err) {
+    toastMsg('❌ Помилка: ' + err.message, 3000);
+  }
+}
+
+async function handleSaveProduct(e) {
+  e.preventDefault();
+  if (!EDITING_SKU) return;
+
+  const update = {
+    sku: EDITING_SKU,
+    title: document.getElementById('editTitle').value.trim(),
+    price: document.getElementById('editPrice').value.trim(),
+    photo: document.getElementById('editPhotoUrl').value.trim(),
+    description: document.getElementById('editDesc').value.trim(),
+    stock: document.getElementById('editStock').value,
+    stockText: document.getElementById('editStockText').value.trim(),
+  };
+
+  try {
+    const res = await fetch('/api/product', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(update),
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      closeEditModal();
+      toastMsg('✅ Товар збережено!', 2000);
+      // Оновлюємо локальні дані та перерисовуємо
+      if (window.SITE_CONTENT && window.SITE_CONTENT.parts && window.SITE_CONTENT.parts.items) {
+        const item = window.SITE_CONTENT.parts.items.find(i => i.sku === EDITING_SKU);
+        if (item) Object.assign(item, update);
+      }
+      // Оновлюємо картку на сторінці
+      const card = document.querySelector(`.pcard[data-sku="${EDITING_SKU}"]`);
+      if (card) {
+        card.dataset.title = update.title;
+        card.dataset.price = update.price;
+        card.dataset.photo = update.photo;
+        card.dataset.description = update.description || '';
+        card.querySelector('.pcard-name').textContent = update.title;
+        card.querySelector('.pcard-price').textContent = update.price;
+        if (update.photo) {
+          card.querySelector('.pcard-img img')?.setAttribute('src', update.photo);
+        }
+      }
+    } else {
+      toastMsg('❌ ' + (data.error || 'Помилка збереження'), 3000);
+    }
+  } catch (err) {
+    toastMsg('❌ Помилка: ' + err.message, 3000);
   }
 }
 
