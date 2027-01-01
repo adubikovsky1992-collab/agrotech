@@ -2121,7 +2121,7 @@ window.SITE_CONTENT = {
     },
     {
       "label": "Вхід",
-      "href": "/login",
+      "href": "#",
       "title": "Вхід до панелі керування"
     }
   ]
